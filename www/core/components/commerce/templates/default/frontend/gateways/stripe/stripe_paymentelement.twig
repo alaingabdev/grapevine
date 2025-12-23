@@ -1,0 +1,125 @@
+<div class="c-stripe-card-gateway c-creditcard-gateway">
+    <div class="c-stripe-payment-errors c-creditcard-payment-errors" id="c-stripe{{ method }}-errors"></div>
+
+    <div class="c-stripe-payment-element" id="c-stripe{{ method }}-payment-element"></div>
+</div>
+
+<script type="text/javascript">
+    let stripe_{{ method }}, se{{ method }}, paymentElement{{ method }};
+    CommercePayments.loadAsynchronously('https://js.stripe.com/v3/', function() {
+        let form, errorBox, btns;
+        CommercePayments.onReady(function() {
+            stripe_{{ method }} = Stripe('{{ publishableKey }}');
+            se{{ method }} = stripe_{{ method }}.elements({
+                clientSecret: '{{ intent_secret }}'
+            });
+            paymentElement{{ method }} = se{{ method }}.create('payment');
+            paymentElement{{ method }}.mount('#c-stripe{{ method }}-payment-element');
+
+            form = CommercePayments.getForm();
+            errorBox = document.getElementById('c-stripe{{ method }}-errors');
+            btns = form.getElementsByTagName('button');
+
+            CommercePayments.onSubmit({{ method }}, _handleSubmit);
+        });
+
+        async function _handleSubmit(e) {
+            e.preventDefault();
+
+            errorBox.innerHTML = '';
+
+            // Disable the submit button to prevent repeated clicks
+            for (let j = 0; j < btns.length; j++) {
+                btns[j].setAttribute('disabled', true);
+            }
+
+            const { error } = await stripe_{{ method }}.confirmPayment({
+                elements: se{{ method }},
+                confirmParams: {
+                    // Make sure to change this to your payment completion page
+                    return_url: "{{ return_url|escape('js') }}",
+                },
+            });
+
+            // This point will only be reached if there is an immediate error when confirming the payment.
+            if (error.type === "card_error" || error.type === "validation_error") {
+                showError(error.message);
+            } else {
+                showError("An unexpected error occurred.");
+            }
+        }
+
+        function showError(msg) {
+            let errmsg = document.createElement('p');
+            errmsg.innerText = msg;
+            errorBox.innerHTML = '';
+            errorBox.appendChild(errmsg);
+
+            // Re-enable the submit buttons
+            for (let j = 0; j < btns.length; j++) {
+                btns[j].removeAttribute('disabled');
+            }
+        }
+    });
+
+    /*CommercePayments.onReady(function() {
+        CommercePayments.addEventListener(form, 'submit', function(e) {
+            if (Number(CommercePayments.getChosenMethodID()) === {{ method }}) {
+                e.preventDefault();
+
+                if (cardholderName.value === '') {
+                    showError('{{ lex('commerce.gateway.stripe.err_cardholder')|escape('js') }}');
+                    return false;
+                }
+
+                stripe_{{ method }}.handleCardPayment(
+                    '{{ intent_secret }}', paymentElement{{ method }}, {
+                        payment_method_data: {
+                            billing_details: {
+                                name: cardholderName.value,
+                                address: {
+                                    line1: '{{ billing.address1|trim|escape('js')}}',
+                                    city: '{{ billing.city|trim|escape('js') }}',
+                                    postal_code: '{{ billing.zip|trim|escape('js') }}',
+                                    state: '{{ billing.state|trim|escape('js') }}',
+                                    country: '{{ billing.country|trim|escape('js') }}',
+                                },
+                                email: '{{ billing.email|trim|escape('js') }}'
+                            }
+                        }
+                    }
+                ).then(function(result) {
+                    if (result.error) {
+                        // If we somehow have an already-confirmed payment intent, submit to the server to validate
+                        if (result.error.payment_intent && result.error.payment_intent.status === 'succeeded') {
+                            submitForm();
+                        }
+                        else {
+                            showError(result.error.message);
+                            // Re-enable buttons
+                            for (var j = 0; j < btns.length; j++) {
+                                btns[j].removeAttribute('disabled');
+                            }
+                        }
+                    } else {
+                        submitForm();
+                    }
+                });
+
+                // Prevent the form from submitting with the default action
+                return false;
+            }
+
+            return true;
+        });
+
+        function submitForm() {
+            var success = document.createElement('input');
+            success.setAttribute('type', 'hidden');
+            success.setAttribute('name', 'payment_intent');
+            success.setAttribute('value', '1');
+            form.appendChild(success);
+            form.submit();
+        }
+    });*/
+</script>

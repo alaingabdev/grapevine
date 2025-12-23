@@ -1,0 +1,18 @@
+{% for row in rows %}
+    {% if row.active %}
+        <optgroup label="{{ row.name }}">
+        {% for column in columns %}
+            {% if column.active %}
+                {% set productId = map[row.id][column.id] %}
+                {% set product = products[productId] %}
+
+                <option value="{{ product.id }}" {% if product.stock < 1 and not product.stock_infinite %}disabled{% endif %}>
+                    {{ product.name }} {# Alternatively, use {{ column.name }} to not repeat the full product names #}
+                    {{ product.price_formatted }}
+                    {% if product.stock < 1 and not product.stock_infinite %}({{ lex('commerce.out_of_stock') }}){% endif %}
+                </option>
+            {% endif %}
+        {% endfor %}
+        </optgroup>
+    {% endif %}
+{% endfor %}

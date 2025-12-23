@@ -1,0 +1,134 @@
+<div class="c-braintree-gateway">
+    <input type="hidden" name="payment_method[{{ method }}][token]" id="c-braintree-payment-token-{{ method }}">
+    {% if kount %}
+        <input type="hidden" name="payment_method[{{ method }}][deviceData]" id="c-braintree-device-data-{{ method }}">
+    {% endif %}
+
+    <div class="c-braintree-payment-errors c-creditcard-payment-errors" id="c-braintree-payment-errors-{{ method }}"></div>
+    
+    <div id="c-braintree-payment-form-{{ method }}"></div>
+</div>
+
+<script type="text/javascript">
+    CommercePayments.loadAsynchronously(
+        'https://js.braintreegateway.com/web/dropin/1.19.0/js/dropin.min.js',
+        function() {
+            var errorBox = document.getElementById('c-braintree-payment-errors-{{ method }}');
+            braintree.dropin.create({
+                authorization: '{{ token }}',
+                container: '#c-braintree-payment-form-{{ method }}',
+                {% if paypal %}
+                paypal: {
+                    flow: 'vault',
+                    amount: '{{ amount_formatted }}',
+                    currency: '{{ currency_code }}'
+                },
+                {% endif %}
+                {% if three_d_secure %}
+                threeDSecure: {
+                    amount: '{{ amount_formatted }}'
+                },
+                {% endif %}
+                {%  if kount %}
+                dataCollector: {
+                    {% if paypal %}paypal: true,{% endif %}
+                    kount: true
+                },
+                {% endif %}
+                vaultManager: {% if vault_manager %}true{% else %}false{% endif %}
+            }, function (clientErr, instance) {
+                if (clientErr) {
+                    console.error('Error creating client:', clientErr);
+                    var errSpan = document.createElement('span');
+                    errSpan.innerText = clientErr;
+                    errSpan.className = 'c-braintree-payment-errors';
+                    errorBox.append(errSpan);
+                    return;
+                }
+
+                CommercePayments.onSubmit({{ method }}, function(e, form) {
+                    e.preventDefault();
+                    errorBox.innerHTML = '';
+                    var btns = form.getElementsByTagName('button');
+                    disableBtns(btns);
+                    instance.requestPaymentMethod({
+                        {% if three_d_secure -%}
+                        threeDSecure: {
+                            amount: '{{ amount_formatted }}',
+                            email: '{{ billing.email }}',
+                            billingAddress: {
+                                givenName: '{{ firstname }}',
+                                surname: '{{ lastname }}',
+                                streetAddress: '{{ billing.address1 }}',
+                                {% if billing.address2 %}extendedAddress: '{{ billing.address2 }}',{% endif %}
+                                locality: '{{ billing.city }}',
+                                postalCode: '{{ billing.zip }}',
+                                region: '{{ billing.state }}',
+                                countryCodeAlpha2: '{{ billing.country }}',
+                            },
+                            additionalInformation: {
+                                shippingGivenName: '{{ shipping_firstname }}',
+                                shippingSurname: '{{ shipping_lastname }}',
+                                shippingAddress: {
+                                    streetAddress: '{{ shipping.address1 }}',
+                                    {% if shipping.address2 %}extendedAddress: '{{ shipping.address2 }}',{% endif %}
+                                    locality: '{{ shipping.city }}',
+                                    postalCode: '{{ shipping.zip }}',
+                                    region: '{{ shipping.state }}',
+                                    countryCodeAlpha2: '{{ shipping.country }}',
+                                }
+                            }
+                        }
+                        {% endif %}
+                    }, function (requestErr, payload) {
+                        if (requestErr) {
+                            console.error('requestPaymentMethod error:', requestErr);
+                            var errSpan = document.createElement('span');
+                            errSpan.innerText = requestErr + (requestErr.details.originalError ? ' - ' + requestErr.details.originalError.error.message : '');
+                            errSpan.className = 'c-braintree-payment-errors';
+                            errorBox.append(errSpan);
+                            enableBtns(btns);
+                            return false;
+                        }
+
+                        {% if three_d_secure and three_d_secure_required %}
+                            if (payload.type === 'CreditCard' && !payload.liabilityShifted) {
+                                instance.clearSelectedPaymentMethod();
+                                var errSpan = document.createElement('span');
+                                errSpan.innerText = '{{ lex('commerce.gateway.braintree.err_3ds_required')|escape('js') }}';
+                                errSpan.className = 'c-braintree-payment-errors';
+                                errorBox.append(errSpan);
+                                enableBtns(btns);
+                                return false;
+                            }
+                        {% endif %}
+
+                        {% if kount %}
+                            // Submit Kount device data
+                            var deviceDataInput = document.getElementById('c-braintree-device-data-{{ method }}');
+                            deviceDataInput.value = payload.deviceData;
+                        {% endif %}
+
+                        // Submit the nonce
+                        var tokenInput = document.getElementById('c-braintree-payment-token-{{ method }}');
+                        tokenInput.value = payload.nonce;
+                        form.submit();
+                    });
+                    return false;
+                });
+
+                function disableBtns(btns) {
+                    for (var i = 0; i < btns.length; i++) {
+                        btns[i].disabled = true;
+                    }
+                }
+
+                function enableBtns(btns) {
+                    for (var i = 0; i < btns.length; i++) {
+                        btns[i].disabled = false;
+                    }
+                }
+            });
+        }
+    );
+</script>

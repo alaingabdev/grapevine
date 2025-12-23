@@ -1,0 +1,17 @@
+<div class="commerce-productmatrix-item-inner">
+    <p class="cpsmi-price">This matrix is looking rather empty... let's fix that!</p>
+    <br>
+    <p class="cpmi-sku">Set your base values</p>
+    <p>Click on the <em>Manage Matrix Options</em> button in the top left to change the <b>base price</b>, weight, row/column labels, and other options.</p>
+    <br>
+    <p class="cpmi-sku">Add your first products</p>
+    <p>Products are created automatically from columns and rows.
+        <br>{% if columns|length > 0 %}<i class="icon icon-check"></i>{% else %}<i class="icon icon-arrow-right"></i>{% endif %}
+            <b>Add a column</b> with the plus button in the top-right.
+        <br>{% if rows|length > 0 %}<i class="icon icon-check"></i>{% else %}<i class="icon icon-arrow-right"></i>{% endif %}
+            <b>Add a row</b> with the plus button in the bottom-left.
+    </p>
+    <br>
+    <p class="cpmi-sku">Managing products</p>
+    <p>Once you've added at least one column and row, new products will appear here. You can edit columns and rows by clicking on their name, or delete them with the trash icon. When editing the matrix options, rows, or columns, affected products are automatically updated as well. Click on a cell to edit an individual product.</p>
+</div>

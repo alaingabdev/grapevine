@@ -1,0 +1,34 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %}">
+    <label for="{{ field.key }}-{{ field.name }}-date">{{ field.label }}</label>
+    {% set idx = 0 %}
+    {% for item in field.getValueAsArray() %}
+        <div class="two fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-countries-{{ idx }}">{{ lex('commerce.countries') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-countries-{{ idx }}" name="{{ field.name }}[{{ idx }}][countries]" type="text" value="{{ item.countries }}">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-price-{{ idx }}">{{ lex('commerce.price_cents') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-price-{{ idx }}" class="commerce-field-currency" name="{{ field.name }}[{{ idx }}][price]" type="number" value="{{ item.price }}">
+            </div>
+        </div>
+        {% set idx = idx + 1 %}
+    {% endfor %}
+
+    {% for i in 1..5 %}
+        <div class="two fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-countries-{{ idx + i }}">{{ lex('commerce.countries') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-countries-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][countries]" type="text">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-price-{{ idx + i }}">{{ lex('commerce.price_cents') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-price-{{ idx + i }}" class="commerce-field-currency" name="{{ field.name }}[{{ idx + i }}][price]" type="number">
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

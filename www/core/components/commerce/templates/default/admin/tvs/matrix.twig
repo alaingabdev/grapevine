@@ -1,0 +1,46 @@
+<div class="commerce-productmatrix-container" id="commerce-productmatrix-{{ params.tvid }}">
+    <input type="hidden" class="commerce-productmatrix-value" id="tv{{ params.tvid }}-field" name="tv{{ params.tvid }}" value="{{ value }}">
+    <div class="commerce-productmatrix-toolbar">
+        <a href="{{ admin_url("matrix/update", {id: value}) }}" class="cpmi-modal-link-with-refresh">
+            {{ lex('commerce.matrix.edit') }}
+        </a>
+    </div>
+    <div class="commerce-productmatrix-wrapper {% if is_invalid %}commerce-productmatrix-invalid__matrix{% endif %}">
+        {{ table|raw }}
+    </div>
+    {% if is_invalid %}
+        <div class="commerce-productmatrix-invalid__overlay">
+            <div class="commerce-productmatrix-invalid__panel">
+                <h4 class="commerce-productmatrix-invalid__header">{{ lex('commerce.matrix.invalid.title') }}</h4>
+                <p class="commerce-productmatrix-invalid__message">
+                    {{ lex('commerce.matrix.invalid.principal', {
+                        principal: '<span class="commerce-productmatrix-invalid__principal">' ~ principal_name ~ '</span>'
+                    }) }}
+                </p>
+
+                <div class="commerce-productmatrix-invalid__actions">
+                    <div class="commerce-productmatrix-invalid__action">
+                        <a class="commerce-productmatrix-invalid__btn commerce-productmatrix-invalid__new" href="{{ url_empty }}">{{ lex('commerce.matrix.invalid.action.new') }}</a>
+                        <p class="commerce-productmatrix-invalid__actiondesc">{{ lex('commerce.matrix.invalid.action.new.desc') }}</p>
+                    </div>
+                    <div class="commerce-productmatrix-invalid__action">
+                        <a class="commerce-productmatrix-invalid__btn commerce-productmatrix-invalid__duplicate" href="{{ url_duplicate }}">{{ lex('commerce.matrix.invalid.action.duplicate') }}</a>
+                        <p class="commerce-productmatrix-invalid__actiondesc">
+                            {{ lex('commerce.matrix.invalid.action.duplicate.desc', {
+                                principal: principal_name
+                            }) }}
+                        </p>
+                    </div>
+                    <div class="commerce-productmatrix-invalid__action">
+                        <a class="commerce-productmatrix-invalid__btn commerce-productmatrix-invalid__reassign" href="{{ url_reassign }}">{{ lex('commerce.matrix.invalid.action.reassign') }}</a>
+                        <p class="commerce-productmatrix-invalid__actiondesc">
+                            {{ lex('commerce.matrix.invalid.action.reassign.desc', {
+                                principal: principal_name
+                            }) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>

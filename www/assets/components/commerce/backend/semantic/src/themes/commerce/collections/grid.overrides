@@ -1,0 +1,38 @@
+/*******************************
+         Theme Overrides
+*******************************/
+
+.ui.grid {
+    // Introduce sidebar for sub navigation in MODX TV style
+    // Make sure the containing grid is not 'relaxed'
+    #sidebar.column {
+        padding: 0;
+        background: @darkWhite;
+
+        + .column {
+            padding-left: 2rem;
+        }
+    }
+}
+
+.commerce-grid-loading {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.commerce-grid-sortby, .commerce-grid-sortdir {
+    display: none;
+}
+.commerce-grid-sortby + label, .commerce-grid-sortdir + label {
+    cursor: pointer;
+}
+.commerce-grid-sortby:checked + label {
+    border-bottom: 1px solid #333;
+}
+
+.commerce-grid-sortdir:checked + label {
+    display: none;
+}
+.commerce-grid-cell-actions {
+    text-align: right !important;
+}

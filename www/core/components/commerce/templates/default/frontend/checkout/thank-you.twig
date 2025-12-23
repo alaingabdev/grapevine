@@ -1,0 +1,10 @@
+<div class="c-checkout c-checkout-step c-checkout-thankyou">
+    <h2>{{ lex('commerce.order_confirmed') }}</h2>
+
+    {% include 'frontend/response-messages.twig' %}
+
+    <p>{{ lex('commerce.order_complete', {'id': order.reference}) }}</p>
+</div>
+<div class="c-checkout-summary">
+    {% include 'frontend/checkout/partial/summary.twig' %}
+</div>

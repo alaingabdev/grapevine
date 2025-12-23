@@ -1,0 +1,29 @@
+<?php
+
+$_lang['commerce.permission.base'] = 'Accesso alla Dashboard di Commerce';
+$_lang['commerce.permission.config'] = 'Accesso alla sezione configurazione di Commerce';
+$_lang['commerce.permission.config_statuses'] = 'Accesso per gestire il flusso di stato, incluse le azioni e le modifiche di stato';
+$_lang['commerce.permission.config_payment_methods'] = 'Accesso per aggiungere, modificare ed eliminare i metodi di pagamento';
+$_lang['commerce.permission.config_delivery_types'] = 'Accesso per aggiungere, modificare ed eliminare i tipi di consegna';
+$_lang['commerce.permission.config_shipping_methods'] = 'Accesso per aggiungere, modificare ed eliminare i metodi di spedizione';
+$_lang['commerce.permission.config_currencies'] = 'Accesso per aggiungere, modificare ed eliminare valute e opzioni di formattazione';
+$_lang['commerce.permission.config_tax_groups'] = 'Accesso per aggiungere, modifica ed Elimina gruppi imposte e tasse delle regole associate';
+$_lang['commerce.permission.config_modules'] = 'Accesso per attivare e disattivare moduli';
+$_lang['commerce.permission.customers'] = 'Accesso per visualizzare la scheda clienti nella dashboard (con abilitato il modulo clienti)';
+$_lang['commerce.permission.discounts'] = 'Accesso per visualizzare e gestire sconti';
+$_lang['commerce.permission.discounts_coupons'] = 'Accesso per visualizzare e gestire i codici coupon (con abilitato il modulo coupon)';
+$_lang['commerce.permission.discounts_user'] = 'Accesso per visualizzare e gestire sconti specifici per l\'utente (con abilitato il modulo utente & Usergroup sconti)';
+$_lang['commerce.permission.discounts_usergroup'] = 'Accesso per visualizzare e gestire sconti specifici usergroup (con abilitato il modulo utente & Usergroup sconti)';
+$_lang['commerce.permission.invoice'] = 'Permette il download delle fatture.';
+$_lang['commerce.permission.order'] = 'Accesso per visualizzare informazioni dettagliate sull\'ordine, compresi gli articoli acquistati';
+$_lang['commerce.permission.orders'] = 'Accesso per visualizzare l\'elenco di ordine con informazioni sui clienti limitato';
+$_lang['commerce.permission.order_change_items'] = 'Consente di ordinare gli elementi in un ordine';
+$_lang['commerce.permission.order_change_status'] = 'Permette di innescare un cambiamento dello stato di un ordine';
+$_lang['commerce.permission.order_change_address'] = 'Permette l\'aggiunta o la modifica dell\'indirizzo del cliente';
+$_lang['commerce.permission.order_transactions'] = 'Accesso per visualizzare le informazioni delle transazioni, che possono includere informazioni sensibili a seconda della modalità di pagamento';
+$_lang['commerce.permission.order_messages'] = 'Accesso per visualizzare i messaggi di ordine, che possono includere informazioni dettagliate dei clienti';
+$_lang['commerce.permission.order_messages_send'] = 'Consente di creare e inviare nuovi messaggi di ordine ai clienti';
+$_lang['commerce.permission.order_log'] = 'Accesso al file di log degli ordini';
+$_lang['commerce.permission.order_manual_create'] = 'Allows creating orders manually in the dashboard.';
+$_lang['commerce.permission.products'] = 'Accesso per visualizzare, modificare ed eliminare prodotti nel cruscotto e tramite TV';
+$_lang['commerce.permission.reports'] = 'Accesso ai report e le esportazioni';

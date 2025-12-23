@@ -1,0 +1,20 @@
+<table class="ui small collapsing table commerce-productbundle__itemdetails">
+    <thead>
+    <tr>
+        <th>{{ lex('commerce.sku') }}</th>
+        <th>{{ lex('commerce.name') }}</th>
+        <th>{{ lex('commerce.quantity') }}</th>
+        <th>{{ lex('commerce.total_quantity') }}</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for product in products %}
+    <tr>
+        <td><a href="{{ admin_url('product', { product: product.id }) }}" class="commerce-ajax-modal">{{ product.sku }}</td>
+        <td>{{ product.name }}</td>
+        <td>{{ product.quantity }}</td>
+        <td>{{ product.quantity * bundle_quantity }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>

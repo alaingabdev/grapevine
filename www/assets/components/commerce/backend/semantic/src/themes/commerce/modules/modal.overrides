@@ -1,0 +1,145 @@
+/*******************************
+         Site Overrides
+*******************************/
+
+#commerce-modal-overlay {
+    background:rgba(0,0,0,.8);
+    height: 100%;
+    left: 0;
+    display: flex;
+    overflow: auto;
+    padding: 1.5em;
+    position: fixed;
+    top: 0;
+    transition: opacity .2s;
+    width: 100%;
+    z-index: -1;
+}
+
+#commerce-modal-overlay[aria-hidden="true"] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+#commerce-modal-overlay[aria-hidden="false"] {
+    opacity: 1;
+    visibility: visible;
+    z-index: 120;
+}
+
+.ui.modal {
+    left: 0;
+    right: 0;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    display: block;
+    top: 3em;
+    margin-bottom: 5em;
+    transform: scale(0.8);
+    transition: transform .3s;
+    transform-origin: center;
+
+    h1.header {
+        background: @offWhite;
+        margin: 0;
+        padding: 0.75rem 1.5rem;
+        font-size: 1.2rem !important;
+        color: @mutedTextColor;
+    }
+
+    // Prevent resizing of textareas, as this will mess with modal height
+    textarea {
+        resize: none;
+    }
+
+    .content {
+        // Adding bottom margin creates a little free space below the modal
+        margin-bottom: 4em;
+        // We need some padding too, for the absolute positioned save button
+        padding-bottom: 4em;
+
+        // Remove background, as this seems to interfere with border radius
+        background: none;
+    }
+
+    .actions {
+        width: 100%;
+        height: 5em; // match padding of content area
+        bottom: 0;
+    }
+}
+.ui.modal.modal-loading {
+    min-height: 250px;
+}
+.ui.modal.modal-loading .modal-loading-mask {
+    background: rgba(255,255,255,.5);
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+}
+
+.modal-loading-mask {
+    display: none;
+    position: absolute;
+}
+
+.modal-loading .modal-loading-mask {
+    display: block;
+}
+
+.modal-loading-spinner {
+    color: #3697cd;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-weight: bold;
+}
+
+#commerce-modal-overlay[aria-hidden="false"] .ui.modal {
+    transform: scale(1);
+}
+
+// Form actions are nested inside the form now, but 'officially' they should be
+//  a direct descendant of the modal container.
+// To ensure proper styling without too much customization, the buttons are
+//  positioned on top of the .actions container now.
+#commerce-modal-actions {
+    position: relative;
+    z-index: 99;
+    //margin-top: 1.4em;
+    text-align: right;
+
+    .ui.button:last-child {
+        margin-right: 0;
+    }
+
+    // Only position the actions absolute if it's inside a modal
+    .ui.modal & {
+        position: absolute;
+        right: 0;
+        //bottom: 0;
+    }
+}
+
+#commerce-modal-close {
+    background: none;
+    padding: 0;
+    font-size: 2em;
+    position: absolute;
+    right: 1rem;
+    top: 0.5rem;
+
+    &:hover {
+        color: @errorTextColor;
+    }
+
+    &:focus {
+        outline: 1px dotted;
+    }
+}

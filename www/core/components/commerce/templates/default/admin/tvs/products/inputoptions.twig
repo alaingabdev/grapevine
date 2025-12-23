@@ -1,0 +1,18 @@
+<div class="x-form-item">
+    <label for="inopt_max_products" class="x-form-item-label">{{ lex("commerce.productstv.max_products") }}</label>
+    <div class="x-form-element">
+        <input type="number" name="inopt_max_products" id="inopt_max_products" value="{{ params["max_products"]|default("0") }}" class="x-form-text x-form-field">
+    </div>
+    <p class="desc-under">{{ lex("commerce.productstv.max_products.desc") }}</p>
+</div>
+<div class="x-form-item">
+    <label for="inopt_product_type" class="x-form-item-label">{{ lex("commerce.productstv.product_type") }}</label>
+    <div class="x-form-element">
+        <select name="inopt_product_type" id="inopt_product_type" class="x-form-field x-form-combo">
+            {% for class in product_types %}
+            <option value="{{ class }}" {% if params["product_type"] == class %}selected="selected"{% endif %}>{{ lex('commerce.' ~ class) }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <p class="desc-under">{{ lex("commerce.productstv.product_type.desc") }}</p>
+</div>

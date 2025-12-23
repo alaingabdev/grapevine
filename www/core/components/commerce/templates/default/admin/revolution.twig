@@ -1,0 +1,108 @@
+<section class="c commerce-container commerce-container-revolution">
+    <div class="commerce-page-loader">
+        <div class="commerce-page-loader-spinner">
+            <i class="icon icon-refresh icon-spin" aria-hidden="true"></i>
+            {{ lex('loading') }}
+        </div>
+    </div>
+    <div class="commerce-page-container commerce-page-container-{{ page.key }} container">
+
+        <div class="ui grid">
+            <div class="ui sixteen wide column">
+                <header class="ui basic vertical segment commerce-header">
+                    <h2 class="ui header">
+                        <span id="commerce-header">
+                            {{ lex('commerce') }} &raquo;
+                            <span class="commerce-header-dimmed">{% autoescape false %}{{ page.title }}{% endautoescape %}</span>
+                        </span>
+
+                        {% if mode == 'live' %}
+                            <div class="ui right green large tag label">{{ lex('commerce.mode.live') }}</div>
+                        {% elseif mode == 'test' %}
+                            <a href="{{ admin_url('configuration') }}" class="ui right yellow large tag label">{{ lex('commerce.mode.test') }}</a>
+                        {% elseif mode == 'disabled' %}
+                            <a href="{{ admin_url('configuration') }}" class="ui right red large tag label">{{ lex('commerce.mode.disabled') }}</a>
+                        {% endif %}
+                    </h2>
+
+                </header>
+
+                <div class="commerce-content ui basic vertical segment commerce-tabs">
+                    <div class="ui top attached tabular menu" id="commerce-top-nav">
+                        {% for item in menu %}
+                            <a href="{{ item.link }}"
+                               class="item {% if item.key == menu_active %}active{% elseif item.key == menu.active_section %}active active-parent{% endif %} {{ item.class }}"
+                               data-tab="{{ item.key }}"
+                            >
+                                {% if item.icon %}<i class="icon {{ item.icon }}"></i>{% endif %}
+                                {{ item.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+
+                    <div class="ui bottom attached active tab segments commerce-tab-content" data-tab="{{ page.key }}">
+                        {% if submenu|length > 0 %}
+                            <div class="ui segment two column equal width grid">
+                                <div id="sidebar" class="three wide mobile two wide tablet four wide computer three wide large screen two wide widescreen stretched column">
+                                    <div class="ui blue fluid vertical tabular menu" id="commerce-side-nav">
+                                        {% for item in submenu %}
+                                            <a href="{{ item.link }}"
+                                               class="item {% if item.key == submenu_active %}active{% endif %} {{ item.classes }}"
+                                               data-tab="{{ item.key }}"
+                                            >
+                                                {% if item.icon %}<i class="icon {{ item.icon }}"></i>{% endif %}
+                                                <span>{{ item.name }}</span>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div id="commerce-page-content" class="column">
+                                    {% if generated %}
+                                        {% autoescape false %}
+                                            {{ generated }}
+                                        {% endautoescape %}
+                                    {% else %}
+                                        <div class="commerce-admin-error">Oops, the requested page could not be generated.</div>
+                                    {% endif %}
+                                </div>
+                                <div class="commerce-section-loader">
+                                    <i class="icon icon-refresh icon-spin" aria-hidden="true"></i>
+                                    {{ lex('loading') }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="ui segment">
+                                <div class="column" id="commerce-page-content">
+                                    {% if generated %}
+                                        {% autoescape false %}
+                                            {{ generated }}
+                                        {% endautoescape %}
+                                    {% else %}
+                                        <div class="commerce-admin-error">Oops, the requested page could not be generated.</div>
+                                    {% endif %}
+                                </div>
+                                <div class="commerce-section-loader">
+                                    <i class="icon icon-refresh icon-spin" aria-hidden="true"></i>
+                                    {{ lex('loading') }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="commerce-credits commerce-muted">
+            <p class="commerce-credits__version">
+                Commerce v{{ version }}
+            </p>
+            <a class="commerce-credits__logo" href="https://www.modmore.com/commerce/?utm_source=commerce_footer" target="_blank" rel="noopener">
+                <img src="{{ assets_url }}images/modmore.svg" alt="Commerce is brought to you by {+} modmore">
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% include "admin/modal.twig" %}

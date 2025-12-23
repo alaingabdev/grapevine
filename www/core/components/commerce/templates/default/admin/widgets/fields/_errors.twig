@@ -1,0 +1,7 @@
+{% if field.hasErrors() %}
+    <div class="ui error message">
+        {% for error in field.getErrors() %}
+            <p>{{ lex(error) }}</p>
+        {% endfor %}
+    </div>
+{% endif %}

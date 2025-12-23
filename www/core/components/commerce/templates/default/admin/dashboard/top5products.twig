@@ -1,0 +1,35 @@
+<table class="ui table c-dashboard-tp">
+    <colgroup>
+        <col class="c-dashboard-tp-col-image">
+        <col class="c-dashboard-tp-col-main">
+        <col class="c-dashboard-tp-col-detail">
+    </colgroup>
+    <tbody>
+    {% for product in products %}
+        <tr>
+            <td>
+                <img class="ui fluid rounded image" src="{{ product.image }}" alt="{{ product.name }}" onerror="this.src = '{{ product.image_placeholder }}';">
+            </td>
+            <td>
+                <div>{{ product.name }}</div>
+                <div class="sku"><em>{{ product.sku }}</em></div>
+                <div>
+                    <small>
+                        <a class="commerce-ajax-modal" href="{{ admin_url('product', { product: product.id }) }}">{{ lex('commerce.product.view_details') }}</a>
+                        {% if product.edit_link %} &bull; <a class="commerce-ajax-modal" href="{{ product.edit_link }}">{{ lex('commerce.product.edit_in_catalog') }}</a>{% endif %}
+                    </small>
+                </div>
+            </td>
+
+            <td>
+                <div{% if product.sort_field == 'total' %} class="bold"{% endif %}>
+                    {{ product.total_formatted }}
+                </div>
+                <div{% if product.sort_field == 'total_quantity' %} class="bold"{% endif %}>
+                    {{ lex('commerce.product.sold_count', {'quantity': product.total_quantity}) }}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

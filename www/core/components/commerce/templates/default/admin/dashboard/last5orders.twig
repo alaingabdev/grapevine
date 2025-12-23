@@ -1,0 +1,19 @@
+<table class="ui table">
+    <tbody>
+
+    {% for order in orders %}
+        <tr>
+            <td><a href="{{ admin_url('order', {order: order.id}) }}">#{{ order.id }}</a></td>
+            <td>
+                {% if order.address.fullname|length > 0 %}
+                    {{ order.address.fullname }}
+                {% else %}
+                    {{ order.address.firstname }} {{ order.address.lastname }}
+                {% endif %}
+            </td>
+            <td>{{ order.total_formatted }}</td>
+            <td>{{ lex('commerce.order.item_count', {'quantity': order.total_quantity}) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

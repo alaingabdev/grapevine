@@ -1,0 +1,89 @@
+<div class="commerce-order-detail-header-container">
+    <div class="commerce-order-detail-header">
+        <h3>
+            <span class="commerce-order-detail-header-reference">
+                {{ lex('commerce.order') }}
+                {% if order.reference %}
+                    {{ order.reference }}
+
+                    {% if order.reference != order.id %}
+                        <span>
+                           &middot; {{ lex('commerce.id') }} {{ order.id }}
+                        </span>
+                    {% endif %}
+                {% else %}
+                    {{ lex('commerce.order_is_draft') }}
+                    <span>
+                        &middot; {{ lex('commerce.id') }} {{ order.id }}
+                    </span>
+                {% endif %}
+            </span>
+
+            <span class="ui basic label" style="color: {{ status.color }}; border-color: {{ status.color }}; {% if status_light_color %}background-color: #444;{% endif %}">
+                {{ status.name }}
+            </span>
+
+
+            {% if order.payment_status %}
+                {% if order.payment_status in ['paid', 'authorized'] %}
+                    <span class="ui basic green label"><i class="icon icon-check"></i> {{ lex('commerce.' ~ order.payment_status) }}</span>
+                {% elseif order.payment_status in ['partially_refunded', 'refunded'] %}
+                    <span class="ui basic purple label">{{ lex('commerce.' ~ order.payment_status) }}</span>
+                {% elseif order.payment_status in ['unpaid', 'pending_refund'] %}
+                    <span class="ui basic orange label"><i class="icon icon-times"></i> {{ lex('commerce.' ~ order.payment_status) }}</span>
+                {% else %}
+                    <span class="ui basic label">{{ lex('commerce.' ~ order.payment_status) }}</span>
+                {% endif %}
+            {% else %}
+                {% if order.total_due > 0 %}
+                    <span class="ui basic orange label"><i class="icon icon-times"></i> {{ lex('commerce.unpaid') }}</span>
+                {% elseif order.total_due < 0 %}
+                    <span class="ui basic purple label">{{ lex('commerce.pending_refund') }}</span>
+                {% else %}
+                    <span class="ui basic green label"><i class="icon icon-check"></i> {{ lex('commerce.paid') }}</span>
+                {% endif %}
+            {% endif %}
+        </h3>
+    </div>
+
+    <div class="commerce-order-detail-actions">
+        {% if actions|length >= 1 %}
+            <div class="ui small primary buttons">
+                {% for action in actions %}
+                    <a class="ui icon button {% if action.modal %}commerce-ajax-modal{% else %}commerce-ajax-fullpage{% endif %}"
+                       {% if action.url|length > 0 %}href="{{ action.url }}"{% endif %}
+                            {% if action.callback %}onclick="Commerce.Modal.callback({{ id }}); return false;"{% endif %}
+                            {% if action.new_window or action.newWindow %}target="_blank" rel="opener"{% endif %}
+                            {% if action.modal_title or action.modalTitle %}data-modal-title="{{ action.modal_title|default(action.modalTitle) }}"{% endif %}
+                       tabindex="0"
+                    >
+                        {% if action.icon %}<i class="icon {{ action.icon }}"></i>{% endif %}
+                        {{ action.title }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if status_changes|length >= 1 %}
+            <span class="commerce-order-grid-statuschanges-label">
+                {{ lex('commerce.change_status') }}
+            </span>
+
+            <div class="ui small primary buttons commerce-order-grid-statuschanges">
+                {% for action in status_changes %}
+                    <a class="ui icon button {% if action.modal %}commerce-ajax-modal{% else %}commerce-ajax-fullpage{% endif %}"
+                       {% if action.url|length > 0 %}href="{{ action.url }}"{% endif %}
+                            {% if action.callback %}onclick="Commerce.Modal.callback({{ id }}); return false;"{% endif %}
+                            {% if action.new_window or action.newWindow %}target="_blank" rel="opener"{% endif %}
+                            {% if action.modal_title or action.modalTitle %}data-modal-title="{{ action.modal_title|default(action.modalTitle) }}"{% endif %}
+                       tabindex="0"
+                       data-modal-refresh-on-close="true"
+                    >
+                        {% if action.icon %}<i class="icon {{ action.icon }}"></i>{% endif %}
+                        {{ action.title }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

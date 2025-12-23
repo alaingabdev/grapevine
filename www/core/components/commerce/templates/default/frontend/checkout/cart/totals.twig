@@ -1,0 +1,104 @@
+<h3>{{ lex('commerce.cart.totals') }}</h3>
+<table class="c-cart-totals">
+    <tbody>
+    {% set totalIndex = 1 %}
+    <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+        <th class="c-cart-totals-label c-cart-totals-label-subtotal">
+            {{ lex('commerce.subtotal') }}
+        </th>
+        <td class="c-cart-totals-subtotal">
+            {{ order.subtotal_formatted }}
+        </td>
+    </tr>
+    {% for shipment in shipments %}
+        {% if shipment.method.id > 0 %}
+            {% set totalIndex = totalIndex + 1 %}
+            <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+                <th class="c-cart-totals-label c-cart-totals-label-shipping c-cart-totals-label-shipment">
+                    {{ shipment.method.name }}
+                </th>
+                <td class="c-cart-totals-value c-cart-totals-shipping">
+                    {{ shipment.fee_formatted }}
+                </td>
+            </tr>
+        {% endif %}
+    {% endfor %}
+    {% if order.discount != 0 %}
+        {% set totalIndex = totalIndex + 1 %}
+        <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+            <th class="c-cart-totals-label c-cart-totals-label-discount">
+                {{ lex('commerce.discount') }}
+            </th>
+            <td class="c-cart-totals-discount">
+                -&nbsp;{{ order.discount_formatted }}
+            </td>
+        </tr>
+        {% set totalIndex = totalIndex + 1 %}
+        <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+            <th class="c-cart-totals-label c-cart-totals-label-total-before-tax">
+                {{ lex('commerce.total_before_tax') }}
+            </th>
+            <td class="c-cart-totals-total-before-tax">
+                {{ order.total_before_tax_formatted }}
+            </td>
+        </tr>
+    {% endif %}
+    {% if order.tax != 0 %}
+        {% if tax_exclusive %}
+
+            {% set totalIndex = totalIndex + 1 %}
+            <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+                <th class="c-cart-totals-label c-cart-totals-label-total-ex-tax">
+                    {{ lex('commerce.total_ex_tax') }}
+                </th>
+                <td class="c-cart-totals-total-ex-tax">
+                    {{ order.total_ex_tax_formatted }}
+                </td>
+            </tr>
+            {% set totalIndex = totalIndex + 1 %}
+            <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+                <th class="c-cart-totals-label c-cart-totals-label-taxes">
+                    {{ lex('commerce.taxes') }}
+                </th>
+                <td class="c-cart-totals-taxes">
+                    {{ order.tax_formatted }}
+                </td>
+            </tr>
+
+        {% else %}
+
+            {% set totalIndex = totalIndex + 1 %}
+            <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+                <th class="c-cart-totals-label c-cart-totals-label-taxes">
+                    {{ lex('commerce.tax_included') }}
+                </th>
+                <td class="c-cart-totals-taxes">
+                    {{ order.tax_formatted }}
+                </td>
+            </tr>
+
+        {% endif %}
+    {% endif %}
+    {% if order.transaction != 0 %}
+        {% set totalIndex = totalIndex + 1 %}
+        <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+            <th class="c-cart-totals-label c-cart-totals-label-transaction">
+                {{ lex('commerce.transaction') }}
+            </th>
+            <td class="c-cart-totals-transaction">
+                {{ order.transaction_formatted }}
+            </td>
+        </tr>
+    {% endif %}
+    {% set totalIndex = totalIndex + 1 %}
+    <tr class="{% if totalIndex is odd %}c-cart-total-item{% else %}c-cart-total-item-even{% endif %}">
+        <th class="c-cart-totals-label c-cart-totals-label-total">
+            {{ lex('commerce.total') }}
+        </th>
+        <td class="c-cart-totals-total">
+            {{ order.total_formatted }}
+        </td>
+    </tr>
+
+    </tbody>
+</table>

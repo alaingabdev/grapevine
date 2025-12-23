@@ -1,0 +1,19 @@
+<a  href="{{ admin_url('product/update', {id: product.id}) }}"
+    class="commerce-productmatrix-item-inner cpmi-modal-link-with-refresh {% if product.stock < 1 and not product.stock_infinite %}cpmi-item-out-of-stock{% endif %}"
+>
+    <p class="cpmi-sku">
+        {{ product.sku }}
+    </p>
+    <p class="cpmi-price">
+        {{ product.regular_price_formatted }}
+    </p>
+    <p class="cpmi-stock">
+        {% if product.stock_infinite %}
+            &infin;
+        {% elseif product.stock != 0 %}
+            {{ lex('commerce.in_stock', {num: product.stock|default(0)}) }}
+        {% else %}
+            {{ lex('commerce.out_of_stock') }}
+        {% endif %}
+    </p>
+</a>

@@ -1,0 +1,13 @@
+<canvas id="commerce-chart-{{ key }}" width="{{ width }}" height="{{ height }}"></canvas>
+<script>
+//    setTimeout(function() {
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById("commerce-chart-{{ key }}").getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: '{{ type }}',
+            data: {% autoescape false %}{{ datasets }}{% endautoescape %},
+            options: {% autoescape false %}{{ options }}{% endautoescape %}
+        });
+    });
+//    }, 5000);
+</script>

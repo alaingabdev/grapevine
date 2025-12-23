@@ -1,0 +1,4 @@
+<a href="{{ action.url }}" class="ui button {% if action.modal %}commerce-ajax-modal{% endif %}" {% if action.newWindow %}target="_blank"{% endif %}>
+    {% if action.icon %}<i class="icon {{ action.icon }}"></i>{% endif %}
+    {{ action.title }}
+</a>

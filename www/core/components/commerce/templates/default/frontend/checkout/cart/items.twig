@@ -1,0 +1,113 @@
+<form class="c-cart-items-form" action="{{ current_url }}" method="post">
+    <table class="c-cart-items">
+        <thead>
+        <tr class="c-cart-header">
+            <th id="c-cart-header-image">&nbsp;</th>
+            <th id="c-cart-header-product">{{ lex('commerce.product') }}</th>
+            <th id="c-cart-header-price">{{ lex('commerce.price') }}</th>
+            <th id="c-cart-header-quantity">{{ lex('commerce.quantity') }}</th>
+            <th id="c-cart-header-total">{{ lex('commerce.total') }}</th>
+            <th>&nbsp;</th>
+        </tr>
+        </thead>
+        <tfoot>
+        <tr class="c-cart-item {% if items|length is odd %}c-cart-item-even{% else %}c-cart-item-odd{% endif %}">
+            <td colspan="6">
+                <button class="c-button" name="update_cart" value="1" type="submit">{{ lex('commerce.cart.update') }}</button>
+                <button class="c-button c-dimmed-link" name="empty_cart" value="1" type="submit">{{ lex('commerce.cart.empty_your_cart') }}</button>
+            </td>
+        </tr>
+        </tfoot>
+        <tbody>
+        {% for item in items %}
+            <tr class="c-cart-item {% if loop.index is odd %}c-cart-item-odd{% else %}c-cart-item-even{% endif %}">
+                <td class="c-cart-item-image">
+                    {% if item.image %}
+                        <img src="{{ item.image }}" alt="{{ item.name }}" onerror="this.style.display = 'none';">
+                    {% endif %}
+                </td>
+                <td class="c-cart-item-name">
+                    {% if item.link %}
+                        <a href="{{ item.link }}" title="{{ item.name }}">{{ item.name }}</a>
+                    {% else %}
+                        <b>{{ item.name }}</b>
+                    {% endif %}
+                    <br>
+                    <small>{{ lex('commerce.cart.product_code') }}: {{ item.sku|e }}
+                        {% if item.description %} | {{ item.description|e }} {% endif %}
+                    </small>
+
+                    {# To split out the matrix row/column labels, you can use this:
+
+                    {% if item.product.matrix > 0 %}
+                        {{ item.product.matrix|matrix('column_name') }}: {{ item.product.column|matrix_column('name') }}
+                        <br>
+                        {{ item.product.matrix|matrix('row_name') }}: {{ item.product.row|matrix_row('name') }}
+                    {% endif %}
+                    #}
+                </td>
+                <td class="c-cart-item-price">
+                    {% if item.regular_price > 0 and item.regular_price != item.price %}
+                        <del class="product-price__old">
+                            {{- item.regular_price_formatted -}}
+                        </del>
+                    {% endif %}
+
+                    {{ item.price_formatted }}
+                    {% if item.price_label %}
+                        <br>
+                        <small class="c-cart-price-label">{{ item.price_label }}</small>
+                    {% endif %}
+                    {% set adjustments = item.adjustments|filter(v => v.type == 'extra') %}
+                    {% if adjustments|length > 0 %}
+
+                        {% for adjustment in adjustments %}
+                            <br>
+                            &plus;&nbsp;{{ adjustment.name }}
+                            ({{ adjustment.total_change_formatted }})
+                        {% endfor %}
+                    {% endif %}
+                </td>
+                <td class="c-cart-item-quantity">
+                    {% if item.allow_update %}
+                    <input type="number" class="c-cart-item-quantity-input" name="items[{{ item.id }}]" value="{{ item.quantity }}" aria-labelledby="c-cart-header-quantity">
+                    {% endif %}
+                </td>
+                <td class="c-cart-item-total">
+                    {% if tax_exclusive %}
+                        {% if item.discount != 0 %}
+                            <strike>{{ item.subtotal_formatted }}</strike> {{ item.total_ex_tax_formatted }}
+                            <br>
+                            <small>{{ lex('commerce.cart.item.discount', {'discount': item.discount_formatted}) }}</small>
+                        {% else %}
+                            {{ item.total_ex_tax_formatted }}
+                        {% endif %}
+
+                        {% if item.tax != 0 %}
+                            <br>
+                            <small>{{ lex('commerce.cart.item.plus_taxes', {'tax': item.tax_formatted}) }}</small>
+                        {% endif %}
+                    {% else %}
+                        {% if item.discount != 0 %}
+                            <strike>{{ item.subtotal_formatted }}</strike> {{ item.total_before_tax_formatted }}
+                            <br>
+                            <small>{{ lex('commerce.cart.item.discount', {'discount': item.discount_formatted}) }}</small>
+                        {% else %}
+                            {{ item.total_before_tax_formatted }}
+                        {% endif %}
+                        {% if item.tax != 0 %}
+                            <br>
+                            <small>{{ lex('commerce.cart.item.incl_taxes', {'tax': item.tax_formatted}) }}</small>
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td class="c-cart-item-remove">
+                    {% if item.allow_update %}
+                    <button class="c-cart-item-remove-button c-button" aria-label="{{ lex('commerce.cart.remove_product') }}" name="remove_item" value="{{ item.id }}">&times;</button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</form>

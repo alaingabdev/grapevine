@@ -1,0 +1,28 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %} commerce-image-field" data-url-prompt="{{ lex('commerce.image.url.prompt') }}">
+    <label for="{{ field.key }}-{{ field.name }}">{{ field.label }}</label>
+    <input id="{{ field.key }}-{{ field.name }}" name="{{ field.name }}" class="{{ field.inputClass }} commerce-image-field-value" type="text" value="{{ field.value }}">
+    <div class="commerce-image-field-buttons">
+        <button type="button" class="ui simple icon button commerce-image-select" tabindex="0">
+            <i class="icon icon-th"></i>
+            {{ lex('commerce.image.select') }}
+        </button>
+        <button type="button" class="ui simple icon button commerce-image-url" tabindex="0">
+            <i class="icon icon-globe"></i>
+            {{ lex('commerce.image.url') }}
+        </button>
+        <button type="button" class="ui simple icon button commerce-image-delete" tabindex="0">
+            <i class="icon icon-trash" title="Remove image"></i>
+        </button>
+        <br>
+    </div>
+    <div class="commerce-image-field-preview">
+        {% if thumb %}
+            <img src="{{ thumb }}" alt="{{ field.label }}">
+        {% else %}
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display: none;" alt="{{ field.label }}">
+        {% endif %}
+    </div>
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

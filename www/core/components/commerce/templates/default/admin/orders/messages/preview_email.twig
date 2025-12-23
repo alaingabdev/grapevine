@@ -1,0 +1,19 @@
+<table class="c ui definition table">
+    <tbody>
+    <tr>
+        <td>{{ lex('commerce.from') }}</td>
+        <td>{{ message.from_name }} &lt;{{ message.from }}&gt;</td>
+    </tr>
+    <tr>
+        <td>{{ lex('commerce.recipient') }}</td>
+        <td>{{ message.recipient }}</td>
+    </tr>
+    <tr>
+        <td>{{ lex('commerce.email.subject') }}</td>
+        <td><b>{{ subject }}</b></td>
+    </tr>
+    </tbody>
+</table>
+
+<iframe src="data:text/html,{{ body|url_encode }}" style="width: 100%; min-height: 600px; margin-bottom: 1rem;" class="c ui table">
+</iframe>

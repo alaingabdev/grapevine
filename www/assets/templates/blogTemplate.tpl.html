@@ -1,0 +1,166 @@
+[[$meta_header]]
+
+[[$header]]
+[[!loggedUserCheck]]
+   <section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+      <div class="container">
+        <div class="d-sm-flex text-center">
+          <div class="align-self-center">
+            <h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+          </div>
+
+          <div class="align-self-center ml-auto">
+                      [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+         
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+[[*HeaderImage:isequalto=``:then=`<div class="container g-pt-50 g-pb-20">`:else=`<div class="container g-pt-10 g-pb-20">`]] 
+
+
+
+      <div class="row justify-content-between">
+            
+      <div class="col-lg-3 order-lg-1 g-brd-right--lg g-brd-gray-light-v4 g-mb-20">
+
+	<div class="g-mb-50">
+	  <h3 class="h5 g-color-black g-font-weight-600 mb-4">Search</h3>
+		[[!SimpleSearchForm? &tpl=`MySearchForm` &landing=`26`]]
+	</div>
+
+	<hr class="g-brd-gray-light-v4 g-mt-50 mb-0">
+	
+	<div class="g-pr-20--lg">
+		<div class="g-mb-20 g-mt-20">
+		 <h3 class="h5 g-color-black g-font-weight-600 mb-4">Latest News</h3>
+ <ul class="list-unstyled g-font-size-13 mb-0">
+				   [[getResources? &parents=`80` &depth =`0` &limit=`4`   &tpl=`latestNewsNavRowTpl` &showHidden=`1` &sortby =`publishedon` &sortdir=`DESC` ]]  
+       
+		  </ul>
+		</div>
+	</div>
+	
+	<div class="g-pr-20--lg">
+		<div class="g-mb-20 g-mt-20">
+		   <h3 class="h5 g-color-black g-font-weight-600 mb-4">Archives</h3>
+				 <ul class="list-unstyled g-font-size-13 mb-0">
+
+                  [[!Archivist? &target=`80` &useFurls=`0` &limit=`120` &parents=`80` &tpl=`sideArchiveRowTpl`]]
+    
+		  </ul>
+		</div>
+	</div>
+	
+ </div>
+
+        <div class="col-lg-9 order-lg-2 g-mb-80">
+        
+[[*BlogHeaderImage:notempty=`<div class="row justify-content-between g-hidden-sm-down">
+        <div class="col-12  g-pb-30">  
+        <img src="[[*BlogHeaderImage]]" class="img-fluid" />
+        </div>
+     </div>`]]
+
+         <div class="col-12  g-pb-30">  
+         <header class="u-heading-v2-3--bottom g-brd-primary g-mb-10">
+              <h2 class="h4 u-heading-v2__title g-color-gray-dark-v2 g-font-weight-600 ">[[*pagetitle]]</h2>
+            </header>
+       
+            	<h3 class="h5 u-heading-v2__title g-color-gray-dark-v2 g-font-weight-600 ">[[*longtitle]]</h3>
+    <div class="mb-5">           	
+				[[*content]]
+
+
+[[*ContentListItems]]
+</div>
+<div class="mb-3">  
+[[!newsCallToAction]]
+</div>
+  
+
+
+	[[caseStudyImages]]
+	          
+            
+  			</div>       
+
+        </div>
+        
+      </div>
+ </div>        
+
+
+[[footer_dynamic]]
+[[$footer]]
+
+  </main>
+
+  <div class="u-outer-spaces-helper"></div>
+
+
+[[$javascript_files]]
+<!-- JS Master Slider -->
+<script src="assets/templates/vendor/masonry/dist/masonry.pkgd.min.js"></script>
+
+  <!-- JS Plugins Init. -->
+  <script>
+
+
+   function initMap() {
+        $.HSCore.components.HSGMap.init('.js-g-map');
+      }
+      
+    $(document).on('ready', function () {
+
+        $.HSCore.components.HSCarousel.init('.js-carousel');
+        // initialization of tabs
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+        // initialization of popups
+        $.HSCore.components.HSPopup.init('.js-fancybox');
+
+		$.HSCore.components.HSDropdown.init( $('[data-dropdown-target]'), {
+				afterOpen: function(){
+				  $(this).find('input[type="search"]').focus();
+				}
+		});
+
+      });
+
+      $(window).on('load', function () {
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+
+        
+      });
+
+      $(window).on('resize', function () {
+        setTimeout(function () {
+          $.HSCore.components.HSTabs.init('[role="tablist"]');
+        }, 200);
+      });
+
+
+$(function() {
+		$('#main-menu').smartmenus({
+			subMenusSubOffsetX: 6,
+			subMenusSubOffsetY: -8
+		});
+	});  
+
+
+
+</script>
+
+[[$footer_analytics]]
+
+</body>
+</html>

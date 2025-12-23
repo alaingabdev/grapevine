@@ -1,0 +1,213 @@
+<div class="commerce-order-detail-information ui grid">
+    <div class="six wide column">
+        <h3 class="ui header">{{ lex('commerce.order_details') }}</h3>
+
+        <div class="ui list commerce-order-grid-meta">
+            <div class="item">
+                <div class="ui grid">
+                    <div class="six wide column muted commerce-order-grid-meta-label">
+                        {{ lex('commerce.order_id') }}
+                    </div>
+                    <div class="ten wide column commerce-order-grid-meta-value">
+                        #{{ order.id }}
+                    </div>
+                </div>
+            </div>
+            {% if order.reference %}
+                <div class="item">
+                    <div class="ui grid">
+                        <div class="six wide column muted commerce-order-grid-meta-label">
+                            {{ lex('commerce.reference') }}
+                        </div>
+                        <div class="ten wide column commerce-order-grid-meta-value">
+                            {{ order.reference }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="item">
+                <div class="ui grid">
+                    <div class="six wide column muted commerce-order-grid-meta-label">
+                        {{ lex('commerce.customer') }}
+                    </div>
+                    <div class="ten wide column commerce-order-grid-meta-value">
+                        {% if order.user > 0 %}
+                            {% if user.username %}
+                                {{ user.username }}
+                            {% else %}
+                                <em>User not found</em>
+                            {% endif %}
+                            (#{{ order.user }})
+                        {% else %}
+                            {{ lex('commerce.guest_checkout') }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="item">
+                <div class="ui grid">
+                    {% if order.received_on %}
+                        <div class="six wide column commerce-order-grid-meta-label">
+                            {{ lex('commerce.received_on') }}
+                        </div>
+                        <div class="ten wide column commerce-order-grid-meta-value">
+                            {{ order.received_on|smart_date }}
+                        </div>
+                    {% else %}
+                        <div class="six wide column commerce-order-grid-meta-label">
+                            {{ lex('commerce.created_on') }}
+                        </div>
+                        <div class="ten wide column commerce-order-grid-meta-value">
+                            {{ order.created_on|smart_date }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="item">
+                <div class="ui grid">
+                    <div class="six wide column muted commerce-order-grid-meta-label">
+                        {{ lex('commerce.last_updated_on') }}
+                    </div>
+                    <div class="ten wide column commerce-order-grid-meta-value">
+                        {{ order.last_updated_on|smart_date }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="ui grid">
+                    <div class="six wide column muted commerce-order-grid-meta-label">
+                        {{ lex('commerce.context') }}
+                    </div>
+                    <div class="ten wide column commerce-order-grid-meta-value">
+                        {{ order.context }}
+                    </div>
+                </div>
+            </div>
+
+            {% for fieldName, fieldValue in order_fields %}
+                <div class="item">
+                    <div class="ui grid">
+                        <div class="six wide column muted commerce-order-grid-meta-label">
+                            {{ lex('commerce.' ~ fieldName) }}
+                        </div>
+                        <div class="ten wide column commerce-order-grid-meta-value">
+                            {{ fieldValue|raw }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% for type in ["shipping", "billing"] %}
+        <div class="five wide column commerce-order-address-wrapper commerce-order-address-wrapper-{{ type }}">
+            {% if addresses[type] %}
+                {% set address = addresses[type] %}
+                <h3 class="ui header">
+                    {{ lex('commerce.' ~ type ~ '_address') }}
+
+                    <a
+                            href="{{ admin_url('order/addresses/update', {id: address.id, order: order.id}) }}"
+                            class="commerce-ajax-modal"
+                            data-modal-refresh-on-close="true"
+                            tabindex="0"
+                            title="{{ lex('commerce.edit_address') }}">
+                        <i class="icon icon-edit"></i>
+                    </a>
+                </h3>
+
+                <div class="commerce-order-address" id="commerce-order-address-{{ type }}-{{ address.id }}">
+                    {{ address|format_address }}
+                </div>
+
+                <div class="ui list">
+                    <div class="item">
+                        <i class="icon mail"></i>
+                        <div class="content">
+                            {#<div class="header">{{ lex('commerce.address.email') }}</div>#}
+                            <div class="description">
+                                <a href="mailto:{{ address.email }}" target="_blank">{{ address.email }}</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% if address.phone|length > 0 %}
+                        <div class="item">
+                            <i class="icon phone"></i>
+                            <div class="content">
+                                {#<div class="header">{{ lex('commerce.address.phone') }}</div>#}
+                                <div class="description">
+                                    <a href="tel:{{ address.phone }}">{{ address.phone }}</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if address.mobile|length > 0 %}
+                        <div class="item">
+                            <i class="icon phone"></i>
+                            <div class="content">
+                                {#<div class="header">{{ lex('commerce.address.mobile') }}</div>#}
+                                <div class="description">
+                                    <a href="tel:{{ address.mobile }}">{{ address.mobile }}</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if address.notes|length > 0 %}
+                        <div class="item">
+                            <i class="icon info"></i>
+                            <div class="content">
+                                {#<div class="header">{{ lex('commerce.address.mobile') }}</div>#}
+                                <div class="description">
+                                    {{ address.notes|nl2br }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% for propertyKey, propertyValue in address.properties %}
+                        {% if propertyValue|length > 0 %}
+                            <div class="item">
+                                <div class="content">
+                                    <div class="header">{{ lex('commerce.' ~ propertyKey) }}</div>
+                                    <div class="description">
+                                        {% if propertyValue is same as(true) %}
+                                            {{ lex('yes') }}
+                                        {% elseif propertyValue is same as(false) %}
+                                            {{ lex('no') }}
+                                        {% else %}
+                                            {{ propertyValue }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="commerce-address-actions ui group">
+
+                </div>
+            {% else %}
+                <h3 class="ui header">
+                    {{ lex('commerce.' ~ type ~ '_address') }}
+                </h3>
+                <div class="commerce-order-address commerce-order-address__empty" id="commerce-order-address-{{ type }}-noneyet">
+                    <a
+                            href="{{ admin_url('order/addresses/create', {order: order.id, type: type}) }}"
+                            class="ui small labeled icon button commerce-ajax-modal"
+                            data-modal-refresh-on-close="true"
+                            tabindex="0"
+                            title="{{ lex('commerce.edit_address') }}">
+                        <i class="icon icon-plus"></i>
+
+                        {{ lex('commerce.add_address', {type: lex('commerce.' ~ type ~ '_address')}) }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    {% for type, address in addresses %}
+    {% endfor %}
+</div>
+

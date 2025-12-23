@@ -1,0 +1,12 @@
+<div class="field c-price-type--field c-price-type-select {{ classes }}">
+    <label class="c-price-type--label">
+        <span class="c-price-type--title">{{ title }}</span>
+        <select class="c-price-type--input c-price-type--select" data-name="{{ name }}">
+            {% for optValue, optName in options %}
+                <option value="{{ optValue }}">
+                    {{ optName }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+</div>

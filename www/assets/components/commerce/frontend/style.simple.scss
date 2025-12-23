@@ -1,0 +1,555 @@
+@import "settings";
+
+.c-steps-indicator {
+  -webkit-border-radius: $progressRadius;
+  -moz-border-radius: $progressRadius;
+  border-radius: $progressRadius;
+}
+.c-step {
+}
+.c-step {
+  background-color: $progressBackground;
+  color: $progressColor;
+
+  a {
+    &:hover, &:focus {
+      color: $progressActiveHoverColor;
+      text-decoration: underline;
+    }
+  }
+}
+.c-step:after {
+  border: solid $progressSeparator;
+  box-shadow: 5px -5px 0 3px $progressBackground;
+}
+.c-step.active {
+  color: $progressActiveColor;
+  background-color: $progressActiveBackground;
+
+  &:after {
+    box-shadow: 6px -6px 0 3px $progressActiveBackground;
+    background: $progressBackground;
+  }
+  & + .c-step:after {
+    background: $progressActiveBackground;
+  }
+}
+/**
+ * Account part of the checkout
+ */
+.c-checkout-account > div > h2:first-of-type {
+  margin-top: 0;
+}
+.c-checkout-existing-user {
+  border-right: 1px dashed #ccc;
+}
+@media all and (max-width: 1024px) {
+  .c-checkout-existing-user {
+    border-right: none;
+    border-bottom: 1px dashed #ccc;
+  }
+}
+
+
+/**
+ * Buttons
+ */
+
+.c-button {
+  padding: 0.5em 1em;
+  border: none;
+  background: $progressBackground;
+  border-radius: $progressRadius;
+  font-size: 1em;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover, &:focus {
+    color: $progressActiveHoverColor;
+    background: $progressActiveHoverBackground;
+  }
+}
+.c-primary-button {
+  //border: 1px solid $progressActiveColor;
+  background: $progressActiveBackground;
+
+}
+.c-dimmed-link {
+  background-color: transparent;
+  color: $progressColor;
+  font-size: 14px;
+  opacity: .8;
+  text-decoration: underline;
+  &:hover, &:focus {
+    color: black;
+    border: 0;
+    background-color: transparent;
+  }
+}
+
+// Forms/fields
+
+.c-checkout {
+  label {
+    display: block;
+    width: 100%;
+    font-weight: bold;
+  }
+  input[type="text"],input[type="url"],input[type="email"],input[type="number"], select {
+    width: 100%;
+    padding: 0.5em;
+    margin: 0.5em 0 1em;
+    display: block;
+    height: 3em;
+  }
+  fieldset {
+
+  }
+
+  .c-field {
+    padding: 0;
+    margin: 0.5em 0;
+    &.error {
+      border: 1px solid #61151c;
+      border-radius: 3px;
+      background-color: rgba(200, 41, 44, 0.7);
+      color: #fff;
+
+      label {
+
+      }
+    }
+  }
+}
+
+
+
+
+.c-cart-message {
+  border: 1px solid #ddd;
+  background-color: rgba(200, 200, 200, .7);
+  padding: 0 1em;
+  margin-bottom: 1em;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+.c-cart-error {
+  border: 1px solid #61151c;
+  background-color: rgba(200, 41, 44, 0.7);
+  color: #fff;
+  padding: 1em 1em;
+  margin-bottom: 1em;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+
+.c-checkout-mode {
+  border: 1px solid transparent;
+  background-color: $progressActiveBackground;
+  color: $progressActiveColor;
+  padding: 0 1em;
+  margin-bottom: 1em;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+
+// Cart
+
+.c-cart-summary-item {
+  td {
+    vertical-align: top;
+  }
+
+}
+.c-cart-summary-items {
+  border-collapse: collapse;
+  width: 100%;
+}
+.c-cart-summary-item-total {
+  white-space: nowrap;
+}
+.c-cart-summary-totals-label {
+  text-align: right;
+  padding: 0.25em 1em 0.25em 0.5em;
+}
+.c-cart-summary-totals-value {
+  padding: 0.25em 0 0.25em;
+}
+.c-cart-summary-item-details, .c-cart-summary-item-total {
+  padding: 0.25em 0 0.25em;
+}
+
+.c-cart-summary-totals-label-subtotal, .c-cart-summary-totals-subtotal,
+.c-cart-summary-totals-label-total, .c-cart-summary-totals-total {
+  border-top: 2px solid #919191;
+}
+
+
+.c-cart-items, .c-cart-totals {
+  width: 100%;
+  border-collapse: collapse;
+
+  td, th {
+    padding: 0.5em 1em;
+    text-align: left;
+    border-collapse: collapse;
+    vertical-align: middle;
+  }
+
+  td.c-cart-item-image {
+    img {
+      max-width: 150px;
+      max-height: 125px;
+      object-fit: contain;
+    }
+  }
+
+  .c-cart-item-remove {
+    text-align: right;
+  }
+}
+
+.c-cart-header th {
+  text-transform: uppercase;
+}
+
+.c-cart-item, .c-cart-total-item {
+  background: $rowOddBackground;
+  &.c-cart-item-even, &.c-cart-total-item-even {
+    background: $rowBackground;
+  }
+}
+
+.c-cart-item-quantity-input {
+  width: 5em;
+  line-height: 1em;
+  display: block;
+  padding: 0.5em 0.5em 0.5em 0.5em;
+  font-size: 1em;
+}
+
+.c-cart-optional > h3:first-of-type{
+  margin-top: 0;
+}
+
+.c-cart-coupon-form {
+  * {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+
+  input[type=text] {
+    width: 50%;
+    display: inline-block;
+    font-size: 1em;
+  }
+  input[type=submit] {
+    display: inline-block;
+  }
+}
+
+#c-cart-coupon-label {
+  opacity: 0;
+  width: 0;
+  height: 0;
+
+  // Label styling and hover
+  + label {
+    font-weight: normal;
+    &:hover, &:focus {
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
+
+  // Keyboard tabbing will focus on the input, not the label
+  &:focus + label {
+    text-decoration: underline;
+  }
+
+  // Hide the form by default
+  + label + form {
+    display: none;
+  }
+
+  // When the radio is checked, hide the checkbox (so it takes no more space) and the label, and show the form
+  &:checked {
+    display: none;
+    + label {
+      display: none;
+    }
+    + label + form {
+      display: block;
+    }
+  }
+}
+
+.c-submit {
+  text-align: right;
+  margin: 1em 0;
+
+  .c-button {
+    font-size: 1.2em;
+  }
+}
+
+// Address step
+
+.c-shipping-address, .c-billing-address {
+  padding-left: 1em;
+  border-left: 0.5em solid $progressBackground;
+}
+
+// Payment and shipping method step selectors
+
+.c-method-gateway-form, .c-method-details {
+  display: none;
+  padding-top: 1em;
+}
+.c-method-wrapper {
+  position: relative;
+}
+
+.c-method-radio {
+  position: absolute;
+  top: 0.75em;
+  left: 0.5em;
+}
+.c-method-radio:checked + .c-method-section {
+  background: $progressActiveBackground;
+
+  .c-method-gateway-form, .c-method-details {
+    display: block;
+  }
+}
+.c-method-section {
+  margin: 1em 0 1em 0;
+  padding: 0.5em;
+  background: $progressBackground;
+  //border: 1px solid $progressColor;
+  -webkit-border-radius: $progressRadius;
+  -moz-border-radius: $progressRadius;
+  border-radius: $progressRadius;
+  > label {
+    cursor: pointer;
+    padding-left: 1.5em;
+
+    &:hover {
+      color: $progressActiveColor;
+    }
+  }
+}
+
+.c-method-description {
+  margin-bottom: 0;
+}
+
+.c-checkout .c-creditcard-expiration input {
+  display: inline-block;
+  max-width: 10em;
+}
+.c-checkout .c-creditcard-cvc input {
+  max-width: 8em;
+}
+.c-checkout .c-creditcard-number input {
+  max-width: 25em;
+}
+.c-checkout .c-creditcard-payment-errors {
+  color: #61151c;
+}
+/**
+ * Some basic styling for Stripe
+ */
+
+.StripeElement {
+  width: 100%;
+  padding: 0.5em;
+  margin: 0.5em 0 1em;
+  display: block;
+
+  border: 1px solid transparent;
+  background-color: white;
+
+  box-shadow: 0 1px 3px 0 #e6ebf1;
+  -webkit-transition: box-shadow 150ms ease;
+  transition: box-shadow 150ms ease;
+}
+
+.StripeElement--focus {
+  box-shadow: 0 1px 3px 0 #cfd7df;
+}
+
+.StripeElement--invalid {
+  border-color: #fa755a;
+}
+
+.StripeElement--webkit-autofill {
+  background-color: #fefde5 !important;
+}
+
+/**
+ * Mollie On Page Card Form
+ */
+.c-mollie-card-gateway {
+  .form-row {
+    margin-bottom: 15px;
+  }
+  .c-form-flex-row {
+    display: flex;
+    justify-content: space-between;
+    & > div {
+      flex: 1;
+    }
+    .c-mollie-expiry-date {
+      padding-right: 5px;
+    }
+    .c-mollie-verification-code {
+      padding-left: 5px;
+    }
+  }
+  .mollie-component {
+    height: 2em;
+    padding: .4em;
+    background-color: #fff;
+  }
+  .mollie-error {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+}
+
+/**
+ * Mollie issuers
+ */
+
+.c-checkout {
+  .c-payment-method-issuers__container {
+
+  }
+
+  .c-payment-method-options, .c-shipping-method-options {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+
+    .c-payment-method-issuers__container, .c-shipping-method-opts__container {
+      display: none;
+      border-left: 2px solid $optionSelectedBorder;
+      border-right: 2px solid $optionSelectedBorder;
+      border-bottom: 2px solid $optionSelectedBorder;
+      margin-top: -2px;
+      background: $progressBackground;
+      padding: 0.5rem;
+      border-radius: 0 0 $progressRadius $progressRadius;
+    }
+  }
+
+  .c-payment-method-option__input:checked + .c-payment-method-option__label + .c-payment-method-issuers__container,
+  .c-shipping-method-option__input:checked + .c-shipping-method-option__label + .c-shipping-method-opts__container {
+    display: block;
+  }
+
+  .c-payment-method-issuers, .c-shipping-method-opts {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .c-payment-method-issuer, .c-payment-method-option,
+  .c-shipping-method-opt, .c-shipping-method-option {
+    position: relative;
+    overflow: hidden;
+
+    &:first-child {
+      border-radius: $progressRadius $progressRadius 0 0;
+    }
+    &:last-child {
+      border-radius: 0 0 $progressRadius $progressRadius;
+    }
+  }
+
+  .c-payment-method-issuer__input, .c-payment-method-option__input,
+  .c-shipping-method-opt__input, .c-shipping-method-option__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    width: 0;
+    height: 0;
+
+    &:checked + {
+      .c-payment-method-issuer__label, .c-payment-method-option__label,
+      .c-shipping-method-opt__label, .c-shipping-method-option__label {
+        font-weight: bold;
+        border-color: $optionSelectedBorder;
+        background: $optionSelectedBackground;
+        color: $optionSelectedColor;
+        border-radius: 3px;
+      }
+    }
+  }
+
+  .c-payment-method-issuer__label, .c-payment-method-option__label,
+  .c-shipping-method-opt__label, .c-shipping-method-option__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.5rem;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-weight: normal;
+    background-color: #fff;
+  }
+  .c-payment-method__panel {
+    background-color: #fff;
+    padding: 0.5rem;
+    border-radius: 3px;
+  }
+  .c-payment-method-issuer__image, .c-payment-method-option__image,
+  .c-shipping-method-opt__image, .c-shipping-method-option__image {
+    margin-right: 0.5rem;
+  }
+
+  .c-shipping-method-opt__label > span {
+    flex: 1;
+  }
+  .c-shipping-method-opt__price {
+    text-align: right;
+  }
+  .c-shipping-method-extra-opts__label {
+    font-weight: bold;
+    margin-bottom: 0;
+    //border-bottom: 2px solid $optionSelectedBorder;
+  }
+  .c-shipping-method-extra-opt, .c-shipping-method-time-opt {
+    margin: 0.5rem 0;
+    border-radius: $progressRadius;
+    overflow: hidden;
+  }
+
+  .c-pickuplocation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .c-pickuplocation__address {
+    margin-top: 0;
+  }
+  .c-pickuplocation__openinghours {
+    list-style-type: none;
+    margin-left: auto;
+    color: $progressColor;
+  }
+  .c-pickuplocation__openinghour {
+    display: flex;
+    > span {
+      flex: 1 0 50%;
+      padding: 0 0.5em;
+      font-size: 0.9em;
+    }
+  }
+}

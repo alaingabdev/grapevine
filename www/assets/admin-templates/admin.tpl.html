@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Title -->
+<title>[[*pagetitle]] - [[++site_name]]</title>
+    <base href="[[!++site_url]]" />
+
+  <!-- Required Meta Tags Always Come First -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+  <!-- Favicon -->
+ 	<link rel="icon"  type="image/png" href="favicon.png" />
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Open+Sans%3A400%2C300%2C500%2C600%2C700%7CPlayfair+Display%7CRoboto%7CRaleway%7CSpectral%7CRubik">
+  <!-- CSS Global Compulsory -->
+  <link rel="stylesheet" href="assets/admin-templates/vendor/bootstrap/bootstrap.min.css">
+  <!-- CSS Global Icons -->
+  <link rel="stylesheet" href="assets/admin-templates/vendor/icon-awesome/css/font-awesome.min.css">
+  <!-- <link rel="stylesheet" href="assets/admin-templates/vendor/icon-line/css/simple-line-icons.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/icon-etlinefont/style.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/icon-line-pro/style.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/icon-hs/style.css"> -->
+
+  <link rel="stylesheet" href="assets/admin-templates/vendor/hs-admin-icons/hs-admin-icons.css">
+
+  <link rel="stylesheet" href="assets/admin-templates/vendor/animate.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/malihu-scrollbar/jquery.mCustomScrollbar.min.css">
+
+  <link rel="stylesheet" href="assets/admin-templates/vendor/flatpickr/dist/css/flatpickr.min.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/bootstrap-select/css/bootstrap-select.min.css">
+
+  <link rel="stylesheet" href="assets/admin-templates/vendor/chartist-js/chartist.min.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/chartist-js-tooltip/chartist-plugin-tooltip.css">
+  <link rel="stylesheet" href="assets/admin-templates/vendor/fancybox/jquery.fancybox.min.css">
+
+  <link rel="stylesheet" href="assets/admin-templates/vendor/hamburgers/hamburgers.min.css">
+
+  <!-- CSS Unify -->
+  <link rel="stylesheet" href="assets/admin-templates/css/unify-admin.css?1">
+
+  <!-- CSS Customization -->
+  <link rel="stylesheet" href="assets/admin-templates/css/custom.css[[!no_cache]]">
+  
+<script src="assets/admin-templates/vendor/jquery/jquery.min.js"></script>
+<script src="assets/admin-templates/vendor/jquery-migrate/jquery-migrate.min.js"></script>
+
+<script src='assets/admin-templates/tinymce/tinymce.min.js'></script>
+<script src="assets/admin-templates/js/custom.js[[!no_cache]]"></script>
+    
+</head>
+[[!force_https]]
+<body>
+
+  <!-- Header -->
+  <header id="js-header" class="u-header u-header--sticky-top">
+    <div class="u-header__section u-header__section--admin-dark g-min-height-65">
+      <nav class="navbar no-gutters g-pa-0">
+        <div class="col-auto d-flex flex-nowrap u-header-logo-toggler g-py-12">
+          <!-- Logo -->
+          <a href="[[~1]]" class="navbar-brand d-flex align-self-center g-hidden-xs-down g-line-height-1 py-0 g-mt-5">
+<img src="assets/admin-templates/img/2018-Irrigear-logo-white.svg"   >
+          </a>
+          <!-- End Logo -->
+
+          <!-- Sidebar Toggler -->
+          <a class="js-side-nav u-header__nav-toggler d-flex align-self-center ml-auto" href="#!" data-hssm-class="u-side-nav--mini u-sidebar-navigation-v1--mini" data-hssm-body-class="u-side-nav-mini" data-hssm-is-close-all-except-this="true" data-hssm-target="#sideNav">
+            <i class="hs-admin-align-left"></i>
+          </a>
+          <!-- End Sidebar Toggler -->
+        </div>
+
+
+
+        <!-- Messages/Notifications/Top Search Bar/Top User -->
+        <div class="col-auto d-flex g-py-12 g-pl-40--lg ml-auto">
+          <!-- Top Messages -->
+          <div class="g-pos-rel g-hidden-sm-down g-mr-5">
+           
+
+           
+          </div>
+          <!-- End Top Messages -->
+
+          <!-- Top Notifications -->
+          <div class="g-pos-rel g-hidden-sm-down">
+          
+          </div>
+          <!-- End Top Notifications -->
+
+
+
+          <!-- Top User -->
+          <div class="col-auto d-flex g-pt-5 g-pt-0--sm g-pl-10 g-pl-20--sm">
+            <div class="g-pos-rel g-px-10--lg">
+              <a id="profileMenuInvoker" class="d-block" href="#!" aria-controls="profileMenu" aria-haspopup="true" aria-expanded="false" data-dropdown-event="click" data-dropdown-target="#profileMenu" data-dropdown-type="css-animation" data-dropdown-duration="300"
+              data-dropdown-animation-in="fadeIn" data-dropdown-animation-out="fadeOut">
+                <span class="g-pos-rel">
+      
+                <span class="g-pos-rel g-top-2">
+        <span class="g-hidden-sm-down">[[+admin_name]]Admin&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                <i class="hs-admin-angle-down g-pos-rel g-top-2 g-ml-10"></i>
+                </span>
+              </a>
+
+               <!-- Top User Menu -->
+                <ul id="profileMenu" class="g-pos-abs g-left-0 g-width-100x--lg g-nowrap g-font-size-14 g-py-20 g-mt-17 rounded" aria-labelledby="profileMenuInvoker">
+  
+
+                  <li class="mb-0">
+                    <a class="media g-color-lightred-v2--hover g-py-5 g-px-20" href="[[~61]]?service=logout">
+                      <span class="d-flex align-self-center g-mr-12">
+						  <i class="hs-admin-shift-right"></i>
+						</span>
+                      <span class="media-body align-self-center">Sign Out</span>
+                    </a>
+                  </li>
+                </ul>
+                <!-- End Top User Menu -->
+            </div>
+          </div>
+          <!-- End Top User -->
+        </div>
+        <!-- End Messages/Notifications/Top Search Bar/Top User -->
+
+     
+      </nav>
+
+   
+
+    </div>
+  </header>
+  <!-- End Header -->
+
+
+  <main class="container-fluid px-0 g-pt-65">
+    <div class="row no-gutters g-pos-rel g-overflow-x-hidden">
+      <!-- Sidebar Nav -->
+      <div id="sideNav" class="col-auto u-sidebar-navigation-v1 u-sidebar-navigation--dark">
+        <ul id="sideNavMenu" class="u-sidebar-navigation-v1-menu u-side-nav--top-level-menu g-min-height-100vh mb-0">
+
+   [[!side_nav]]  
+ 
+
+        </ul>
+
+         
+     
+    
+      </div>
+      <!-- End Sidebar Nav -->
+
+
+    <div class="col g-ml-45 g-ml-0--lg g-pb-65--md">
+      
+      
+      <div class="g-hidden-sm-down g-bg-gray-light-v8 g-pa-20">
+ <div class="g-hidden-sm-down g-bg-gray-light-v8 g-pa-20">
+ [[!breadcrumb_nav]]
+           
+          </div>     
+      
+              </div>
+
+<div class="g-pa-20">
+
+ <div class="alert alert-success" style="display:none">
+  <strong>Success!</strong> <span id="success_message">Location updated.</span>
+</div>
+
+ <div class="alert alert-danger" style="display:none">
+  <strong>Error!</strong> <span id="danger_message"></span>
+</div>
+          
+     [[!admin_login_check]]
+           [[*content]]
+
+
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer id="footer" class="u-footer--bottom-sticky g-bg-white g-color-gray-dark-v6 g-brd-top g-brd-gray-light-v7 g-pa-20">
+          <div class="row align-items-center">
+            <!-- Footer Nav -->
+            <div class="col-md-4 g-mb-10 g-mb-0--md">
+              <ul class="list-inline text-center text-md-left mb-0">
+              
+              </ul>
+            </div>
+            <!-- End Footer Nav -->
+
+            <!-- Footer Socials -->
+            <div class="col-md-4 g-mb-10 g-mb-0--md">
+             
+            </div>
+            <!-- End Footer Socials -->
+
+            <!-- Footer Copyrights -->
+            <div class="col-md-4 text-center text-md-right">
+              <small class="d-block g-font-size-default">&copy; [[copy_year]] [[++site_name]]. All Rights Reserved.</small>
+            </div>
+            <!-- End Footer Copyrights -->
+          </div>
+        </footer>
+        <!-- End Footer -->
+      </div>
+    </div>
+  </main>
+
+  <!-- JS Global Compulsory -->
+
+
+  <script src="assets/admin-templates/vendor/popper.min.js"></script>
+  <script src="assets/admin-templates/vendor/bootstrap/bootstrap.min.js"></script>
+ <script src="assets/admin-templates/js/bootbox.min.js" type="text/javascript"></script>
+  <script src="assets/admin-templates/vendor/cookiejs/jquery.cookie.js"></script>
+
+
+  <!-- jQuery UI Core -->
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/widget.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/version.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/keycode.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/position.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/unique-id.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/safe-active-element.js"></script>
+
+  <!-- jQuery UI Helpers -->
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/widgets/menu.js"></script>
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/widgets/mouse.js"></script>
+
+  <!-- jQuery UI Widgets -->
+  <script src="assets/admin-templates/vendor/jquery-ui/ui/widgets/datepicker.js"></script>
+
+  <!-- JS Plugins Init. -->
+  <script src="assets/admin-templates/vendor/appear.js"></script>
+  <script src="assets/admin-templates/vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
+  <script src="assets/admin-templates/vendor/flatpickr/dist/js/flatpickr.min.js"></script>
+  <script src="assets/admin-templates/vendor/malihu-scrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+  <script src="assets/admin-templates/vendor/chartist-js/chartist.min.js"></script>
+  <script src="assets/admin-templates/vendor/chartist-js-tooltip/chartist-plugin-tooltip.js"></script>
+  <script src="assets/admin-templates/vendor/fancybox/jquery.fancybox.min.js"></script>
+
+  <!-- JS Unify -->
+  <script src="assets/admin-templates/js/hs.core.js"></script>
+  <script src="assets/admin-templates/js/components/hs.side-nav.js"></script>
+  <script src="assets/admin-templates/js/helpers/hs.hamburgers.js"></script>
+  <script src="assets/admin-templates/js/components/hs.range-datepicker.js"></script>
+  <script src="assets/admin-templates/js/components/hs.datepicker.js"></script>
+  <script src="assets/admin-templates/js/components/hs.dropdown.js"></script>
+  <script src="assets/admin-templates/js/components/hs.scrollbar.js"></script>
+  <script src="assets/admin-templates/js/components/hs.bar-chart.js"></script>
+  <script src="assets/admin-templates/js/helpers/hs.focus-state.js"></script>
+  <script src="assets/admin-templates/js/components/hs.popup.js"></script>
+  <script src="assets/admin-templates/js/components/hs.validation.js"></script>
+  <!-- JS Custom -->
+
+
+  <!-- JS Plugins Init. -->
+  <script>
+    $(document).on('ready', function () {
+      // initialization of custom select
+      $('.js-select').selectpicker();
+  
+  
+        // initialization of range datepicker
+      $.HSCore.components.HSRangeDatepicker.init('.js-range-datepicker');
+      
+        // initialization of sidebar navigation component
+      $.HSCore.components.HSSideNav.init('.js-side-nav', {
+        afterOpen: function() {
+          setTimeout(function() {
+ 
+            $.HSCore.components.HSBarChart.init('.js-bar-chart');
+          }, 400);
+        },
+        afterClose: function() {
+          setTimeout(function() {
+    
+
+            $.HSCore.components.HSBarChart.init('.js-bar-chart');
+          }, 400);
+        }
+      });
+  
+      // initialization of HSDropdown component
+      $.HSCore.components.HSDropdown.init($('[data-dropdown-target]'), {dropdownHideOnScroll: false});
+  
+      // initialization of custom scrollbar
+      $.HSCore.components.HSScrollBar.init($('.js-custom-scroll'));
+  
+     
+    });
+    
+   
+    
+  </script>
+</body>
+
+</html>
+

@@ -1,0 +1,11 @@
+<div class="horizontal field">
+    <label></label>
+    <div class="ui checkbox">
+        <input name="{{ field.name }}" type="hidden" value="0">
+        <input id="{{ field.key }}-{{ field.name }}" class="hidden {{ field.inputClass }}" name="{{ field.name }}" type="checkbox" value="1" {% if field.value %}checked="checked"{% endif %}>
+        <label for="{{ field.key }}-{{ field.name }}">{{ field.label }}</label>
+        {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+        {% include "admin/widgets/fields/_errors.twig" %}
+    </div>
+</div>

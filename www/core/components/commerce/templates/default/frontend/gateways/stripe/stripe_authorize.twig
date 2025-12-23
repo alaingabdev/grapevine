@@ -1,0 +1,95 @@
+<div class="c-stripe-card-gateway c-creditcard-gateway">
+    <div class="c-stripe-payment-errors c-creditcard-payment-errors" id="c-stripe{{ method }}-errors"></div>
+
+    <div class="form-row c-stripe-cardholder c-creditcard-cardholder">
+        <label for="c-stripe{{ method }}-cardholder">{{ lex('commerce.gateway.stripe.cardholder') }}</label>
+        <input id="c-stripe{{ method }}-cardholder" type="text" />
+    </div>
+
+    <div class="form-row c-stripe-card c-creditcard-number">
+        <label for="c-stripe{{ method }}-card">{{ lex('commerce.gateway.stripe.number') }}</label>
+        <div class="c-stripe-card-element" id="c-stripe{{ method }}-card"></div>
+    </div>
+
+    <p>{{ lex('commerce.stripe_mandate', {site_name: site_name}) }}</p>
+</div>
+
+<script type="text/javascript">
+    var stripe_{{ method }}, se{{ method }}, cardElement{{ method }};
+    CommercePayments.loadAsynchronously('https://js.stripe.com/v3/', function() {
+        stripe_{{ method }} = Stripe('{{ publishableKey }}');
+        se{{ method }} = stripe_{{ method }}.elements();
+        cardElement{{ method }} = se{{ method }}.create('card');
+        cardElement{{ method }}.mount('#c-stripe{{ method }}-card');
+    });
+    CommercePayments.onReady(function() {
+        var form = CommercePayments.getForm(),
+            errorBox = document.getElementById('c-stripe{{ method }}-errors'),
+            cardholderName = document.getElementById('c-stripe{{ method }}-cardholder'),
+            btns = form.getElementsByTagName('button');
+        function showError(msg) {
+            var errmsg = document.createElement('p');
+            errmsg.innerText = msg;
+            errorBox.innerHTML = '';
+            errorBox.appendChild(errmsg);
+        }
+        CommercePayments.addEventListener(form, 'submit', function(e) {
+            if (Number(CommercePayments.getChosenMethodID()) === {{ method }}) {
+                e.preventDefault();
+                if (cardholderName.value === '') {
+                    showError('{{ lex('commerce.gateway.stripe.err_cardholder')|escape('js') }}');
+                    return false;
+                }
+                errorBox.innerHTML = '';
+                // Disable the submit button to prevent repeated clicks
+                for (var j = 0; j < btns.length; j++) {
+                    btns[j].setAttribute('disabled', true);
+                }
+                stripe_{{ method }}.handleCardSetup(
+                    '{{ intent_secret }}', cardElement{{ method }}, {
+                        payment_method_data: {
+                            billing_details: {
+                                name: cardholderName.value,
+                                address: {
+                                    line1: '{{ billing.address1 }}',
+                                    city: '{{ billing.city }}',
+                                    postal_code: '{{ billing.zip }}',
+                                    state: '{{ billing.state }}',
+                                    country: '{{ billing.country }}',
+                                },
+                                email: '{{ billing.email }}'
+                            }
+                        }
+                    }
+                ).then(function(result) {
+                    if (result.error) {
+                        // If we somehow have an already-confirmed payment intent, submit to the server to validate
+                        if (result.error.setup_intent && result.error.setup_intent.status === 'succeeded') {
+                            submitForm();
+                        }
+                        else {
+                            showError(result.error.message);
+                            // Re-enable buttons
+                            for (var j = 0; j < btns.length; j++) {
+                                btns[j].removeAttribute('disabled');
+                            }
+                        }
+                    } else {
+                        submitForm();
+                    }
+                });
+                // Prevent the form from submitting with the default action
+                return false;
+            }
+            return true;
+        });
+        function submitForm() {
+            var success = document.createElement('input');
+            success.setAttribute('type', 'hidden');
+            success.setAttribute('name', 'setup_intent');
+            success.setAttribute('value', '1');
+            form.appendChild(success);
+            form.submit();
+        }
+    });
+</script>

@@ -1,0 +1,25 @@
+<div class="c-batch-status-change-table horizontal field {% if field.hasErrors() %}error{% endif %}">
+    <table>
+        <thead>
+            <tr>
+                <th class="order-h">{{ lex('commerce.order') }}</th>
+                <th class="current-h">{{ lex('commerce.batch_action.status.current') }}</th>
+                <th class="icon-h"></th>
+                <th class="to-h">{{ lex('commerce.batch_action.status.to') }}</th>
+            </tr>
+        </thead>
+        {% for row in data %}
+            <tr class="{{ row.row_class }}">
+                <td class="order-col">
+                    <span class="reference">{{ row.reference }}</span><br>
+                    <span>ID {{ row.id }}</span>
+                </td>
+                <td class="current-col">{{ row.current|raw }}</td>
+                <td class="icon-col"><i class="icon icon-arrow-right"></i></td>
+                <td class="to-col">{{ row.to|raw }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

@@ -1,0 +1,43 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %}">
+    <label for="{{ field.id }}">{{ field.label }}</label>
+    {% if field.isTranslatable %}
+        {# Translatable field #}
+        <div class="c-translatable">
+            <div class="c-translatable-field-container">
+                <input id="{{ field.id }}"
+                       name="{{ field.name }}_{{ field.primaryLang }}"
+                       class="{{ field.inputClass }} c-translatable-field"
+                       data-lang="{{ field.primaryLang }}"
+                       data-name="{{ field.name }}"
+                       type="text"
+                       value="{{ field.value }}">
+            </div>
+
+            <select id="{{ field.id }}-lang" class="ui dropdown c-language-select">
+                <option selected="selected" value="{{ field.primaryLang }}">{{ field.primaryLangIcon }}</option>
+                {% for k,v in field.translations %}
+                    <option value="{{ k }}">{{ v.icon }}</option>
+                {% endfor %}
+            </select>
+
+            {% for lang,translation in field.translations %}
+                <div class="c-translatable-field-container hidden">
+                    <input id="{{ field.id }}-{{ lang }}"
+                           name="{{ field.name }}_{{ lang }}"
+                           class="{{ field.inputClass }} c-translatable-field"
+                           data-lang="{{ lang }}"
+                           data-name="{{ field.name }}"
+                           type="text"
+                           placeholder="{{ lex('commerce.translation_placeholder', {'lang': lang}) }}"
+                           value="{{ translation.value }}">
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {# Regular field#}
+        <input id="{{ field.id }}" name="{{ field.name }}" class="{{ field.inputClass }}" type="text" value="{{ field.value }}">
+    {% endif %}
+
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

@@ -1,0 +1,117 @@
+[[$meta_header]]
+
+[[$header]]
+[[!loggedUserCheck]]
+   <section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+      <div class="container">
+        <div class="d-sm-flex text-center">
+          <div class="align-self-center">
+            <h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+          </div>
+
+          <div class="align-self-center ml-auto">          
+           [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+
+<div class="container g-pt-50 g-pb-20">
+   <div class="row justify-content-between">
+            
+			<div class="col-lg-3 order-lg-1 g-brd-right--lg g-brd-gray-light-v4 g-mb-20">
+				<div class="g-mb-50">
+				  <h3 class="h5 g-color-black g-font-weight-600 mb-4">Search</h3>
+					[[!SimpleSearchForm? &tpl=`MySearchForm` &landing=`104`]]
+				</div>
+
+				<hr class="g-brd-gray-light-v4 g-mt-50 mb-0">
+	
+				<div class="g-pr-20--lg g-mt-20">
+					<div class="g-mb-50">
+						<div class="accordion" id="accordionExample">
+						[[!products_cat_nav]]
+						</div>
+					</div>
+				</div>
+			 </div>
+
+        	<div class="col-lg-9 order-lg-2 g-mb-80">     
+				<div class="col-12  g-pb-30">  
+					<header class="u-heading-v2-3--bottom g-brd-primary g-mb-20">
+					  <h2 class="h4 u-heading-v2__title g-color-gray-dark-v2 g-font-weight-600 ">[[*pagetitle]]</h2>
+					</header>
+					[[*content]]
+						<div class="container">
+							[[!products_collection]]
+						</div>
+				</div>
+			</div>       
+      </div>
+ </div>
+
+</div>
+
+[[$footer]]
+
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+[[$javascript_files]]
+
+  <script>
+
+
+    $(document).on('ready', function () {
+
+        // initialization of tabs
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+
+		$.ajax({url: "/minicart.html", success: function(result){
+			var minicart = jQuery.parseJSON(result);
+			$("#minicartnum").html(minicart.prod_num);
+		    $("#minicart").html(minicart.minicart);
+		}});
+
+      });
+
+
+      $(window).on('load', function () {
+      
+    
+
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+        // initialization of HSMegaMenu component
+        $('.js-mega-menu').HSMegaMenu({
+          event: 'hover',
+          pageContainer: $('.container'),
+          breakpoint: 991
+        });
+        
+       // initialization of HSDropdown component
+        $.HSCore.components.HSDropdown.init($('[data-dropdown-target]'), {
+          afterOpen: function () {
+            $(this).find('input[type="search"]').focus();
+          }
+        });
+        
+      });
+
+</script>
+
+
+[[$footer_analytics]]
+
+</body>
+
+</html>

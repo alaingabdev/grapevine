@@ -1,0 +1,83 @@
+[[$meta_header]]
+
+[[$header]]
+[[!loggedUserCheck]]
+   <section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+      <div class="container">
+        <div class="d-sm-flex text-center">
+          <div class="align-self-center">
+            <h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+          </div>
+
+          <div class="align-self-center ml-auto">          
+           [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+[[*content]]
+
+[[$footer]]
+
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+[[$javascript_files]]
+
+  <script src="assets/admin-templates/js/components/hs.validation.js"></script>
+  
+  <script>
+
+
+      
+    $(document).on('ready', function () {
+
+        // initialization of tabs
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+
+      
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+$.ajax({url: "/minicart.html", success: function(result){
+			var minicart = jQuery.parseJSON(result);
+			$("#minicartnum").html(minicart.prod_num);
+		    $("#minicart").html(minicart.minicart);
+		}});
+
+      });
+
+      $(window).on('load', function () {
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+        // initialization of HSMegaMenu component
+        $('.js-mega-menu').HSMegaMenu({
+          event: 'hover',
+          pageContainer: $('.container'),
+          breakpoint: 991
+        });
+        
+        
+         $.HSCore.components.HSDropdown.init($('[data-dropdown-target]'), {
+          afterOpen: function () {
+            $(this).find('input[type="search"]').focus();
+          }
+        });
+
+      });
+
+
+
+
+</script>
+
+
+[[$footer_analytics]]
+
+</body>
+
+</html>

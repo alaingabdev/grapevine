@@ -1,0 +1,68 @@
+/*******************************
+         Theme Overrides
+*******************************/
+
+.ui.menu {
+    // Style main menu tabs like the ones in MODX
+    &.tabular:not(.vertical) .item {
+        &.active {
+            border-top: 0;
+            border-radius: 0 !important;
+            box-shadow: 0 -3px 0 @primaryColor, -1px 0 0 transparent;
+            font-weight: bold;
+            color: @primaryColor;
+
+            &:after {
+                border-radius: 3px;
+                box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
+                content: '';
+                display: block;
+                position: absolute;
+                top: -3px;
+                right: 0;
+                bottom: 1px;
+                left: 0;
+                z-index: -1;
+            }
+        }
+        &:hover,
+        &:focus {
+            color: @primaryColor;
+        }
+    }
+
+    // Make the sub navigation look roughly the same as TV categories
+    &.tabular.vertical .item {
+        &.active {
+            border: 0;
+            border-radius: 0 !important;
+            border-bottom: 1px solid @primaryColor;
+            box-shadow: none;
+        }
+        &:hover,
+        &:focus {
+            color: @primaryColor;
+        }
+    }
+
+    // Add focus styling to pagination buttons
+    &.pagination .item {
+        &:hover,
+        &:focus {
+            color: @primaryColor;
+        }
+    }
+
+    // Only display icons on smaller screens
+    #sidebar & .item {
+        @media only screen and (max-width: @computerBreakpoint) {
+            .icon {
+                float: none;
+                margin: 0;
+            }
+            span {
+                display: none;
+            }
+        }
+    }
+}

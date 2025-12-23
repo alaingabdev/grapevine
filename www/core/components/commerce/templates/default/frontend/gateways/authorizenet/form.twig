@@ -1,0 +1,97 @@
+<div class="c-authorizenet-gateway c-creditcard-gateway">
+
+    <div class="c-authorizenet-payment-errors c-creditcard-payment-errors" id="c-authorizenet{{ method }}-errors"></div>
+
+    <div class="form-row c-authorizenet-number c-creditcard-number">
+        <label for="c-authorizenet{{ method }}-number">{{ lex('commerce.gateway.stripe.number') }}</label>
+        <input id="c-authorizenet{{ method }}-number" type="text" size="20" />
+    </div>
+
+    <div class="form-row c-authorizenet-cvc c-creditcard-cvc">
+        <label for="c-authorizenet{{ method }}-cvc">{{ lex('commerce.gateway.stripe.cvc') }}</label>
+        <input id="c-authorizenet{{ method }}-cvc" type="text" size="4" />
+    </div>
+
+    <div class="form-row c-authorizenet-expiration c-creditcard-expiration">
+        <label for="c-authorizenet{{ method }}-exp-month">{{ lex('commerce.gateway.stripe.expiration') }}</label>
+        <input id="c-authorizenet{{ method }}-exp-month" type="text" size="2" />
+        <span> / </span>
+        <input id="c-authorizenet{{ method }}-exp-year" type="text" size="4" />
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    CommercePayments.loadAsynchronously('{{ js_url }}');
+
+    CommercePayments.onReady(function() {
+        var form = CommercePayments.getForm(),
+            btns = form.getElementsByTagName('button'),
+            errorBox = document.getElementById('c-authorizenet{{ method }}-errors');
+
+        CommercePayments.onSubmit({{ method }}, function (e) {
+            errorBox.innerHTML = '';
+            e.preventDefault();
+            // Disable the submit button to prevent repeated clicks
+            for (var j = 0; j < btns.length; j++) {
+                btns[j].setAttribute('disabled', true);
+            }
+
+            var secureData = {}, authData = {}, cardData = {};
+
+            // Card info
+            cardData.cardNumber = document.getElementById('c-authorizenet{{ method }}-number').value;
+            cardData.month = document.getElementById('c-authorizenet{{ method }}-exp-month').value;
+            cardData.year = document.getElementById('c-authorizenet{{ method }}-exp-year').value;
+            cardData.cardCode = document.getElementById('c-authorizenet{{ method }}-cvc').value;
+            // cardData could also support a zip and fullName https://developer.authorize.net/api/reference/features/acceptjs.html
+
+            // Authorization
+            authData.clientKey = '{{ clientKey }}';
+            authData.apiLoginID = '{{ apiLoginId }}';
+
+            // Put it together
+            secureData.cardData = cardData;
+            secureData.authData = authData;
+
+            Accept.dispatchData(secureData, 'authorizenetResponseHandler{{ method }}');
+
+            // Prevent the form from submitting with the default action
+            return false;
+        });
+    });
+
+    function authorizenetResponseHandler{{ method }}(response) {
+        var form = CommercePayments.getForm(),
+            btns = form.getElementsByTagName('button'),
+            errorBox = document.getElementById('c-authorizenet{{ method }}-errors');
+
+        if (response.messages.resultCode === 'Error') {
+            var msgs = [];
+            for (var i = 0; i < response.messages.message.length; i++) {
+                msgs.push(response.messages.message[i].code + ': ' + response.messages.message[i].text);
+            }
+            msgs = msgs.join('<br>');
+            errorBox.innerHTML = msgs;
+
+            for (var j = 0; j < btns.length; j++) {
+                btns[j].removeAttribute('disabled');
+            }
+        }
+        else {
+            var input = document.createElement('input');
+            input.setAttribute('type', 'hidden');
+            input.setAttribute('name', 'opaqueDataDescriptor');
+            input.setAttribute('value', response.opaqueData.dataDescriptor);
+            form.appendChild(input);
+
+            var input2 = document.createElement('input');
+            input2.setAttribute('type', 'hidden');
+            input2.setAttribute('name', 'opaqueDataValue');
+            input2.setAttribute('value', response.opaqueData.dataValue);
+            form.appendChild(input2);
+
+            form.submit();
+        }
+    }
+</script>

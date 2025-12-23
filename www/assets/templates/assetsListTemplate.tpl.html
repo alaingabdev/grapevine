@@ -1,0 +1,162 @@
+[[$meta_header]]
+
+[[$header]]
+[[!loggedUserCheck]]
+   <section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+      <div class="container">
+        <div class="d-sm-flex text-center">
+          <div class="align-self-center">
+            <h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+          </div>
+
+          <div class="align-self-center ml-auto">          
+           [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+<div class="container g-pt-50 g-pb-20">
+<div class="row justify-content-between">
+<div class="col-lg-4 order-lg-1 g-brd-right--lg g-brd-gray-light-v4 g-mb-20">
+<div class="g-mb-50">
+<h3 class="h5 g-color-black g-font-weight-600 mb-4">Search</h3>
+<form id="my_id" action="[[~88]]" method="get">
+
+  <div class="input-group">
+
+	<span class="input-group-btn">
+		<button class="btn u-btn-primary g-rounded-left-50 g-py-13 g-px-20">
+		  <i class="fa fa-search  g-pos-rel g-top-1"></i>
+		</button>
+	  </span>
+	<input id="search" name="search" class="form-control g-brd-primary g-placeholder-gray-dark-v5 border-left-0 g-rounded-right-50 g-px-15" placeholder="Search ..." type="text">
+  </div>
+
+
+        <input name="id" value="26" type="hidden">
+</form>
+</div>
+<hr class="g-brd-gray-light-v4 g-mt-50 mb-0" />
+<div class="g-pr-20--lg g-mt-20"> 
+ 
+		  <div class="g-mb-50">
+		  <div class="accordion" id="accordionExample">
+[[!assets_nav]]
+</div>
+</div></div>
+
+
+
+</div>
+<div class="col-lg-8 order-lg-2 g-mb-80">
+<div class="col-12  g-pb-30">
+
+   <header class="u-heading-v2-3--bottom g-brd-primary g-mb-20">
+              <h2 class="h4 u-heading-v2__title g-color-gray-dark-v2 g-font-weight-600 ">[[*pagetitle]]</h2>
+            </header>
+				[[*content]]
+
+
+<div class="container">
+<div class="row g-pt-30 g-mb-50">[[!assets_files]]</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+[[footer_dynamic]]
+[[$footer]]
+
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+[[$javascript_files]]
+
+  <script>
+
+   function initMap() {
+        $.HSCore.components.HSGMap.init('.js-g-map');
+      }
+      
+    $(document).on('ready', function () {
+
+
+$(".asset-top").click(function() {
+$(".top-dir").html('<i class="mr-2 fa fa-folder-o"></i>');
+$("#dir"+$(this).attr('rel')).html('<i class="mr-2 fa fa-folder-open-o"></i>');
+});
+
+
+$( "body" ).on( "click","#delete", function() {
+
+ window.open($('#delete_url').val());
+
+
+});
+
+
+$(".download_asset").click(function(e) {
+	$('#delete').html('Download');
+
+    $('#delete_url').val($(this).attr('href'));
+
+	$('.modal-title').html('Download Confirmation');
+	$('.modal-body').html('Are you sure you want to download this '+$(this).attr('rel')+' asset ?');
+	$('#confirmdelete').modal({show:true});
+  e.preventDefault();
+});
+
+
+        // initialization of tabs
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+		$.ajax({url: "/minicart.html", success: function(result){
+			var minicart = jQuery.parseJSON(result);
+			$("#minicartnum").html(minicart.prod_num);
+		    $("#minicart").html(minicart.minicart);
+		}});
+
+      });
+
+
+
+      $(window).on('load', function () {
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+        // initialization of HSMegaMenu component
+        $('.js-mega-menu').HSMegaMenu({
+          event: 'hover',
+          pageContainer: $('.container'),
+          breakpoint: 991
+        });
+        
+      // initialization of HSDropdown component
+      $.HSCore.components.HSDropdown.init($('[data-dropdown-target]'), { });
+      
+      });
+
+      $(window).on('resize', function () {
+        setTimeout(function () {
+          $.HSCore.components.HSTabs.init('[role="tablist"]');
+        }, 200);
+      });
+
+
+
+</script>
+
+[[!$alertModal]]
+
+[[$footer_analytics]]
+
+</body>
+
+</html>

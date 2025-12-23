@@ -1,0 +1,14 @@
+$progressRadius: 3px !default;
+$progressColor: #555 !default;
+$progressBackground: #f1f1f1 !default;
+$progressSeparator: #fff !default;
+$progressActiveColor: #555 !default;
+$progressActiveHoverColor: darken($progressActiveColor, 20%) !default;
+$progressActiveBackground: #cbf1d2 !default;
+$progressActiveHoverBackground: darken(#cbf1d2, 20%) !default;
+$rowBackground: lighten(#e7e7e7, 10%) !default;
+$rowOddBackground: lighten(#e7e7e7, 5%) !default;
+
+$optionSelectedBorder: #219653;
+$optionSelectedBackground: #f1f1f1;
+$optionSelectedColor: inherit;

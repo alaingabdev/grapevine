@@ -1,0 +1,107 @@
+Commerce is proprietary software by Mark Hamstra Web Development, trading as modmore. You are granted a limited license
+to use Commerce under the terms in this document. By installing Commerce you agree to these terms. By updating to a
+version of Commerce with a changed license agreement, you agree to the updated terms.
+
+License version: 1.0
+Last updated on: 2017-01-08
+
+## Licenses
+
+Commerce is available at no charge for development use. This license is restricted to be deployed to specific domains
+or domain patterns as determined by Mark Hamstra Web Development. Upon deploying a site to a domain that does not
+meet the domains or domain patterns whitelisted for development use, a purchased license must be used.
+
+For non-development purposes, a full license for Commerce must be purchased via modmore.com. An overview of available
+and used licenses can be seen by logging into the modmore.com website and going to Account > Licences.
+
+License keys are stored in the file .pubkey file located in core/components/commerce/. This key is automatically
+verified against the used domain by server-to-server communication with the modmore.com server. This communication
+includes the license key and information that identifies the website and customer, which is stored on the modmore.com
+server for verification and analytics purposes. The .pubkey file is automatically updated by Commerce if a license
+key has changed, or a new key was instructed to be used. When removed the .pubkey file will regenerate with a license
+suitable for the domain, if available. Attempts to disable, deactivate, or otherwise get around the license verification
+may be grounds for disabling Commerce or the customer account on modmore.com without refund or compensation.
+
+Licenses, including development licenses, are restricted to a single manager domain each. For multi-domain manager
+installations, multiple licenses must be acquired. Multiple front-end domains served from a single manager domain
+are accepted, as long as the used manager domain holds a full license. It is not allowed to serve non-development
+front-end domains from a development manager domain.
+
+Email notifications and warnings in the Commerce dashboard or MODX manager will be provided if no valid license is
+available on a domain. If no valid license is put in place within 7 days, features of Commerce may be disabled or
+made unavailable, including but not limited to disabling the checkout.
+
+Mark Hamstra Web Development reserves the right to reset, move, remove, invalidate or otherwise change licenses without
+notice for any reason.
+
+## Liability
+
+Mark Hamstra Web Development takes the steps it deems necessary and possible to secure the Commerce platform and the
+ecosystem surrounding it. However, Mark Hamstra Web Development cannot accept liability for any damages, lost income,
+fraudulent activity or any other liability as a result of your use of Commerce. Should a court find Mark Hamstra Web
+Development to be responsible or liable for any form of damages, said liability shall not exceed the total sum paid
+for the relevant Commerce license.
+
+## Resources & Support
+
+Various resources are available to all Commerce license holders, including development license holders, including
+hosted documentation, frequently asked questions, and a discussion board.
+
+Full license holders also have access to email support via support@modmore.com. For email support we employ a fair-use
+policy where each full license allows for roughly 5-20 questions depending on complexity. Mark Hamstra Web Development
+will inform the customer if they are consuming more than their fair share of support.
+
+Email support is offered for a period of one year following license purchase. Support extensions may be available via
+modmore.com. Email support may be declined if the licensed domain does not appear to be on the latest available release.
+
+Mark Hamstra Web Development aims to make these resources and support available as much as reasonably possible. Licenses
+do not include uptime or response time guarantees for these resources unless a separate Service Level Agreement has been
+agreed and paid in full.
+
+## Updates and Expiration
+
+Licenses include unlimited updates within the same major release, where a major release is identified as the first
+number in the version string, following the semver specification.
+
+For example, a license originally used for version 1.0.0-pl can be updated to all following releases until the release
+of version 2.0, which is excluded from updates. To enable updates to a different major version an update fee may be due
+via modmore.com.
+
+Upon the release of a new major version of Commerce which requires an update fee to be paid, Mark Hamstra Web
+Development will continue to release security and critical bug fixes for the previous major release as long as they
+can reasonably be provided in the previous major release, for a period of up to one year.
+
+## Privacy and Business Information
+
+At regular intervals Commerce communicates with the modmore.com server for license verification. During this process
+several personal or business information markers may be sent along. This information may be logged and used for license
+verification, analytics, or targeted commercial purposes. This communication happens through secure HTTPS requests.
+
+This always includes:
+
+- Current MODX version
+- Current PHP version
+- Domain name
+- License key
+- Additional technical details included by MODX
+
+Additionally, Commerce may collect and share the following information with modmore.com servers:
+
+- Information about enabled modules and other configuration (e.g. shipping methods, payment methods and statuses)
+- Aggregated information such as the total amount of orders or products, total revenue, in a certain period.
+
+Commerce will NOT collect:
+
+- Personal information about your customers (such as addresses)
+- Source code for proprietary modules or extended models
+
+We will never sell or share collected information in an identifiable way without your express permission. Mark Hamstra
+Web Development may use this information in direct communication with you (the customer). Mark Hamstra Web Development
+may also share or publish aggregated information for analytical or promotional purposes.
+
+For example, we will never publicly state "yourawesomewebshop.com sold 1500 products in November", however we may
+combine information collected from all our customers to publicly state "Commerce users sold 20000 products in November".
+
+It is possible to preview and limit the non-technical and non-license-related information Commerce collects and shares
+with modmore.com servers through the configuration.
+

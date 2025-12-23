@@ -1,0 +1,6 @@
+<section class="commerce-widget commerce-widget-{{ key }} {{ width }}" data-widget="{{ widget }}">
+    {% if title %}<h3>{{ title }}</h3>{% endif %}
+    {% autoescape false %}
+        {{ generated }}
+    {% endautoescape %}
+</section>

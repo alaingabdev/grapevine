@@ -1,0 +1,13 @@
+<div class="field c-price-type--field c-price-type-percentage {{ classes }}">
+    <label class="c-price-type--label">
+        <span class="c-price-type--title">{{ title }}</span>
+        <input type="number"
+               class="c-price-type--input c-price-type--percentage"
+               data-name="{{ name }}"
+               value="{{ value }}"
+               {% if step is not null %}step="{{ step|number_format(2, '.', '') }}"{% endif %}
+               {% if min is not null %}min="{{ min }}"{% endif %}
+               {% if max %}max="{{ max }}"{% endif %}
+        >
+    </label>
+</div>

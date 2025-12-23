@@ -1,0 +1,6 @@
+{% if module_accept_terms_enabled and module_accept_terms_step == step %}
+    <label class="c-accept-terms">
+        <input type="checkbox" name="accept_terms" value="1" required {% if module_accept_terms_accepted %}checked{% endif %}>
+        {{ lex('commerce.module.acceptterms.text', {url: module_accept_terms_url}) }}
+    </label>
+{% endif %}

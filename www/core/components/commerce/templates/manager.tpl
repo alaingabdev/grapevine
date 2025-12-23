@@ -1,0 +1,3 @@
+{$commerce_output}
+
+{$onRichTextEditorInit}

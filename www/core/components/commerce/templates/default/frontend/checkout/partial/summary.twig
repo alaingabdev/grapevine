@@ -1,0 +1,162 @@
+<div class="c-cart-summary">
+    <h3>{{ lex('commerce.checkout_summary_header', { 'items': order.total_quantity }) }}</h3>
+
+    {% if items|length > 0 %}
+        <table class="c-cart-summary-items">
+            <tbody>
+            {% for item in items %}
+                <tr class="c-cart-summary-item">
+                    <td class="c-cart-summary-item-details">
+                        {{ item.quantity }}x&nbsp;<b>{{ item.name }}</b>
+                        {% if item.price_label %}
+                            <br>
+                            <small class="c-cart-summary-price-label">{{ item.price_label }}</small>
+                        {% endif %}
+                        <br>
+                        <small><code>{{ item.sku }}</code>, {{ item.price_formatted }} {{ lex('commerce.cart.each') }}</small>
+                    </td>
+                    <td class="c-cart-summary-item-total">
+
+                        {% if tax_exclusive %}
+                            {% if item.discount != 0 %}
+                                <strike>{{ item.subtotal_formatted }}</strike> {{ item.total_ex_tax_formatted }}
+                                <br>
+                                <small>{{ lex('commerce.cart.item.discount', {'discount': item.discount_formatted}) }}</small>
+                            {% else %}
+                                {{ item.total_formatted }}
+                            {% endif %}
+
+                            {% if item.tax != 0 %}
+                                <br>
+                                <small>{{ lex('commerce.cart.item.plus_taxes', {'tax': item.tax_formatted}) }}</small>
+                            {% endif %}
+                        {% else %}
+                            {% if item.discount != 0 %}
+                                <strike>{{ item.subtotal_formatted }}</strike> {{ item.total_before_tax_formatted }}
+                                <br>
+                                <small>{{ lex('commerce.cart.item.discount', {'discount': item.discount_formatted}) }}</small>
+                            {% else %}
+                                {{ item.total_before_tax_formatted }}
+                            {% endif %}
+                            {% if item.tax != 0 %}
+                                <br>
+                                <small>{{ lex('commerce.cart.item.incl_taxes', {'tax': item.tax_formatted}) }}</small>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr class="c-cart-summary-totals-row-subtotal">
+                <th class="c-cart-summary-totals-label c-cart-summary-totals-label-subtotal">
+                    {{ lex('commerce.subtotal') }}
+                </th>
+                <td class="c-cart-summary-totals-value c-cart-summary-totals-subtotal">
+                    {{ order.subtotal_formatted }}
+                </td>
+            </tr>
+            {% if order.discount != 0 %}
+                <tr class="c-cart-summary-totals-row-discount">
+                    <th class="c-cart-summary-totals-label c-cart-summary-totals-label-discount">
+                        {{ lex('commerce.discount') }}
+                    </th>
+                    <td class="c-cart-summary-totals-value c-cart-summary-totals-discount">
+                        - {{ order.discount_formatted }}
+                    </td>
+                </tr>
+            {% endif %}
+            {% for shipment in shipments %}
+                {% if shipment.method.id > 0 %}
+                    <tr class="c-cart-summary-totals-row-shipping c-cart-summary-totals-row-shipment">
+                        <th class="c-cart-summary-totals-label c-cart-summary-totals-label-shipping c-cart-summary-totals-label-shipment">
+                            {{ shipment.method.name }}
+                        </th>
+                        <td class="c-cart-summary-totals-value c-cart-summary-totals-shipping">
+                            {% if tax_exclusive %}
+                                {{ shipment.fee_ex_tax_formatted }}
+                            {% else %}
+                                {{ shipment.fee_incl_tax_formatted }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+            {% if order.tax != 0 %}
+                <tr class="c-cart-summary-totals-row-taxes">
+                    <th class="c-cart-summary-totals-label c-cart-summary-totals-label-taxes">
+                        {% if tax_exclusive %}
+                            {{ lex('commerce.taxes') }}
+                        {% else %}
+                            {{ lex('commerce.tax_included') }}
+                        {% endif %}
+                    </th>
+                    <td class="c-cart-summary-totals-value c-cart-summary-totals-taxes">
+                        {{ order.tax_formatted }}
+                    </td>
+                </tr>
+                {% for rate in tax_rates %}
+                    <tr class="c-cart-summary-totals-taxes-breakdown">
+                        <td class="c-cart-summary-totals-label">{{ rate.name}}
+                            ({{ lex(rate.is_inclusive ? 'commerce.tax_detail_incl' : 'commerce.tax_detail_excl', rate) }})
+                        </td>
+                        <td class="c-cart-summary-totals-value">{{ rate.total_tax_amount_formatted }}</td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+            {% if order.transaction != 0 %}
+                <tr class="c-cart-summary-totals-row-transaction">
+                    <th class="c-cart-summary-totals-label c-cart-summary-totals-label-transaction">
+                        {{ lex('commerce.transaction') }}
+                    </th>
+                    <td class="c-cart-summary-totals-value c-cart-summary-totals-transaction">
+                        {{ order.transaction_formatted }}
+                    </td>
+                </tr>
+            {% endif %}
+            <tr class="c-cart-summary-totals-row-total">
+                <th class="c-cart-summary-totals-label c-cart-summary-totals-label-total">
+                    {{ lex('commerce.total') }}
+                </th>
+                <td class="c-cart-summary-totals-value c-cart-summary-totals-total">
+                    {{ order.total_formatted }}
+                </td>
+            </tr>
+            <tr class="c-cart-summary-totals-row-total-due">
+                <th class="c-cart-summary-totals-label c-cart-summary-totals-label-total-due">
+                    {{ lex('commerce.total_due') }}
+                </th>
+                <td class="c-cart-summary-totals-value c-cart-summary-totals-total-due">
+                    {{ order.total_due_formatted }}
+                </td>
+            </tr>
+
+            </tfoot>
+        </table>
+    {% else %}
+        <p><a href="[[~[[++site_start]]]]">{{ lex('commerce.cart.no_items_yet') }} {{ lex('commerce.cart.continue_shopping') }}</a></p>
+    {% endif %}
+</div>
+
+{% if shipping_address.id > 0 %}
+    <div class="c-shipping">
+        <h3>{{ lex('commerce.shipping_address') }}</h3>
+        {% if shipping_method.id %}
+            <p class="c-shipping-summary">
+                {{ lex('commerce.cart.shipping_with_method') }}
+                <b>{{ shipping_method.name }}</b>
+            </p>
+        {% endif %}
+        <div class="c-shipping-address">
+            {{ shipping_address|format_address }}
+        </div>
+    </div>
+{% endif %}
+{% if billing_address.id > 0 %}
+    <div class="c-billing">
+        <h3>{{ lex('commerce.billing_address') }}</h3>
+        <div class="c-billing-address">
+            {{ billing_address|format_address }}
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,25 @@
+<div class="commerce-topnavmenu">
+    <ul class="commerce-topnavmenu-level-1">
+        {% for item in items %}
+        <li class="commerce-topnavmenu-item {% if item.key == active_page %}active{% elseif item.key == active_section %}active active-parent{% endif %}">
+            <a href="{{ item.link }}">
+
+                {{ item.name }}
+            </a>
+            <ul class="commerce-topnavmenu-level-2">
+                {% if item.key == active_section %}
+                    {% for subitem in item.submenu %}
+                        <li class="{% if item.key == active_page %}active{% endif %}">
+                            <a href="{{ item.link }}">
+                                {% if subitem.icon %}<i class="icon {{ subitem.icon }}"></i>{% endif %}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li><a href="#">There's no sub nav here!</a></li>
+                    {% endfor %}
+                {% endif %}
+            </ul>
+        </li>
+        {% endfor %}
+    </ul>
+</div>

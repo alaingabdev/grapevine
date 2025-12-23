@@ -1,0 +1,53 @@
+{
+  "name": "modmore/commerce",
+  "description": "Nifty little commerce module for MODX by modmore.",
+  "license": "proprietary",
+  "config": {
+    "platform": {
+      "php": "7.4.0"
+    },
+    "allow-plugins": {
+      "php-http/discovery": true
+    }
+  },
+  "require": {
+    "php": "^7.4 || 8.*",
+    "ext-json": "*",
+    "ext-soap": "*",
+    "ext-libxml": "*",
+    "ext-simplexml": "*",
+    "commerceguys/addressing": "^1.0",
+    "commerceguys/intl": "^1.0.2",
+    "mexitek/phpcolors": "^1.0",
+    "modmore/alpacka": "^1.0",
+    "modmore/revolution-cache": "^0",
+    "mollie/mollie-api-php": "^2.0",
+    "php-units-of-measure/php-units-of-measure": "^2.1",
+    "symfony/event-dispatcher": "^4.4",
+    "stripe/stripe-php": "^10",
+    "taxjar/taxjar-php": "^1.4",
+    "twig/twig": "^3.3",
+    "erusev/parsedown": "^1.7",
+    "dragonmantank/cron-expression": "^3.0",
+    "phpoffice/phpspreadsheet": "^1.18",
+    "ezyang/htmlpurifier": "^4.14",
+    "league/omnipay": "^3.2",
+    "omnipay/multisafepay": "^3.0",
+    "omnipay/sagepay": "^3.2",
+    "omnipay/braintree": "~4.0@dev",
+    "omnipay/paypal": "^3.0",
+    "nesbot/carbon": "^2.65"
+  },
+  "autoload": {
+    "psr-4": {
+      "modmore\\Commerce\\" : "src/"
+    }
+  },
+  "replace": {
+    "guzzlehttp/guzzle": ">=7.3.0",
+    "guzzlehttp/promises": "^1.5",
+    "guzzlehttp/psr7": "^1.9 || ^2.4",
+    "psr/http-client": "^1.0",
+    "symfony/deprecation-contracts": "^2.2 || ^3.0"
+  }
+}

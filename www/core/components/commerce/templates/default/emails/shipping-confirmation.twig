@@ -1,0 +1,307 @@
+{% extends "emails/wrapper.twig" %}
+
+{% block subject %}{{ lex('commerce.email.shipping.subject', { name: config.site_name, id: order.reference }) }}{% endblock %}
+{% block hidden_preheader %}{{ lex('commerce.email.shipping.preheader', { name: config.site_name }) }}{% endblock %}
+{% block content %}
+
+<tr>
+    <td bgcolor="#ffffff" align="center" style="padding: 15px;">
+        <!--[if (gte mso 9)|(IE)]>
+        <table align="center" border="0" cellspacing="0" cellpadding="0" width="500">
+            <tr>
+                <td align="center" valign="top" width="500">
+        <![endif]-->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 500px;" class="responsive-table">
+            <tr>
+                <td>
+                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td align="center" style="font-size: 32px; font-family: Helvetica, Arial, sans-serif; color: #333333; padding-top: 30px;" class="padding-copy">{{ lex('commerce.email.shipping.header') }}</td>
+                        </tr>
+                        <tr>
+                            <td align="left" style="padding: 20px 0 0 0; font-size: 16px; line-height: 25px; font-family: Helvetica, Arial, sans-serif; color: #666666;" class="padding-copy">
+                                {{ lex('commerce.email.shipping.hello', { name: billing_address.fullname }) }}<br><br>
+                                {{ lex('commerce.email.shipping.onitsway', { name: config.site_name, id: order.reference }) }}
+                                {% for shipment in shipments %}
+                                    {% if shipment.tracking_reference %}
+                                        <br><br>{{ lex('commerce.email.shipping.tracking_reference', {reference: shipment.tracking_reference }) }}
+                                        {% if shipment.tracking_url %}
+                                            <a href="{{ shipment.tracking_url }}">{{ lex('commerce.email.shipping.tracking_link') }}</a>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <!--[if (gte mso 9)|(IE)]>
+                </td>
+            </tr>
+        </table>
+        <![endif]-->
+    </td>
+</tr>
+
+
+<tr>
+    <td bgcolor="#ffffff" align="center" style="padding: 15px;" class="padding">
+        <!--[if (gte mso 9)|(IE)]>
+        <table align="center" border="0" cellspacing="0" cellpadding="0" width="500">
+            <tr>
+                <td align="center" valign="top" width="500">
+        <![endif]-->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 500px;" class="responsive-table">
+            <tr>
+                <td style="padding: 10px 0 0 0; border-top: 1px dashed #aaaaaa;">
+                    <!-- TWO COLUMNS -->
+                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                        {% for item in items %}
+                        <tr>
+                            <td valign="top" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">
+                                                        {{ item.quantity }}x {{ item.name }}
+
+                                                        {% set adjustments = item.adjustments|filter(v => v.show_on_order) %}
+                                                        {% for adjustment in adjustments %}
+                                                            <br>+ {{ adjustment.name }}
+                                                        {% endfor %}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">{{ item.total_ex_tax_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td style="padding: 10px 0 0 0; border-top: 1px dashed #aaaaaa;">
+                    <!-- TWO COLUMNS -->
+                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                        <tr>
+                            <td valign="top" style="padding: 0;" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">
+                                                        {{ lex('commerce.subtotal') }}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">{{ order.subtotal_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        {% if order.shipping or shipping_method.id %}
+                        <tr>
+                            <td valign="top" style="padding: 0;" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">
+                                                        {% if shipping_method.id %}{{ shipping_method.name }}{% else %}{{ lex('commerce.shipping') }}{% endif %}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">{{ order.shipping_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% if order.transaction %}
+                        <tr>
+                            <td valign="top" style="padding: 0;" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">
+                                                        {{ lex('commerce.transaction_fee') }}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">{{ order.transaction_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% for tax in taxes %}
+                        <tr>
+                            <td valign="top" style="padding: 0;" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">
+                                                        {{ tax.name }}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px;">{{ tax.total_tax_amount_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 10px 0 0px 0; border-top: 1px solid #eaeaea; border-bottom: 1px dashed #aaaaaa;">
+                    <!-- TWO COLUMNS -->
+                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                        <tr>
+                            <td valign="top" class="mobile-wrapper">
+                                <!-- LEFT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="left">
+                                    <tr>
+                                        <td style="padding: 0 0 10px 0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="left" style="font-family: Arial, sans-serif; color: #333333; font-size: 16px; font-weight: bold;">{{ lex('commerce.total') }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <!-- RIGHT COLUMN -->
+                                <table cellpadding="0" cellspacing="0" border="0" width="47%" style="width: 47%;" align="right">
+                                    <tr>
+                                        <td>
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                <tr>
+                                                    <td align="right" style="font-family: Arial, sans-serif; color: #7ca230; font-size: 16px; font-weight: bold;">{{ order.total_formatted }}</td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <!--[if (gte mso 9)|(IE)]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+    </td>
+</tr>
+
+
+<tr>
+    <td bgcolor="#ffffff" align="center" style="padding: 15px;">
+        <!--[if (gte mso 9)|(IE)]>
+        <table align="center" border="0" cellspacing="0" cellpadding="0" width="500">
+            <tr>
+                <td align="center" valign="top" width="500">
+        <![endif]-->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 500px;" class="responsive-table">
+            <tr>
+                <td>
+                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td align="left" style="padding: 20px 0 0 0; font-size: 16px; line-height: 25px; font-family: Helvetica, Arial, sans-serif; color: #666666;" class="padding-copy">
+                                {{ lex('commerce.email.shipping.footnote') }}
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <!--[if (gte mso 9)|(IE)]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+    </td>
+</tr>
+{% endblock %}

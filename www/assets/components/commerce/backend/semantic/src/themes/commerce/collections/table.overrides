@@ -1,0 +1,9 @@
+/*******************************
+         Site Overrides
+*******************************/
+
+.ui.selectable.table {
+    tr:focus {
+        background: @whiteHover;
+    }
+}

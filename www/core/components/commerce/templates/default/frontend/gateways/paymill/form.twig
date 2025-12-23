@@ -1,0 +1,72 @@
+<div class="c-paymill-gateway">
+    <div class="c-paymill-payment-errors c-creditcard-payment-errors" id="c-paymill{{ method }}-errors"></div>
+
+    <div id="c-paymill-form-{{ method }}">
+        <noscript>Sorry, it's not possible to pay with this payment method without JavaScript. Please enable JavaScript and reload the page.</noscript>
+    </div>
+</div>
+
+<script type="text/javascript">
+    window.PAYMILL_PUBLIC_KEY = '{{ publicKey }}';
+    CommercePayments.loadAsynchronously('https://bridge.paymill.com/', function() {
+        paymill.embedFrame('c-paymill-form-{{ method }}',
+            {},
+            function (error) {
+                if (error) {
+                    console.error(error);
+                }
+            }
+        );
+    });
+
+    CommercePayments.onReady(function() {
+        var form = CommercePayments.getForm(),
+            btns = form.getElementsByTagName('button'),
+            errorBox = document.getElementById('c-paymill{{ method }}-errors');
+
+        CommercePayments.addEventListener(form, 'submit', function(e) {
+            errorBox.innerHTML = '';
+
+            // If the payment is the current Paymill one...
+            if (CommercePayments.getChosenMethodID() == {{ method }}) {
+                e.preventDefault();
+                // Disable the submit button to prevent repeated clicks
+                for (var j = 0; j < btns.length; j++) {
+                    btns[j].setAttribute('disabled', true);
+                }
+
+                paymill.createTokenViaFrame({
+                    amount_int: {{ total }},
+                    currency: '{{ currency }}',
+                }, paymillResponseHandler{{ method }});
+
+                // Prevent the form from submitting with the default action
+                return false;
+            }
+
+            return true;
+        });
+
+    });
+
+    function paymillResponseHandler{{ method }}(error, result) {
+        var form = CommercePayments.getForm(),
+            btns = form.getElementsByTagName('button');
+        if (error) {
+            // We don't have to show errors; these are already handled by the bridge frame
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].removeAttribute('disabled');
+            }
+        }
+        else {
+            // response contains id and card, which contains additional card details
+            var input = document.createElement('input');
+            input.setAttribute('type', 'hidden');
+            input.setAttribute('name', 'token');
+            input.setAttribute('value', result.token);
+            form.appendChild(input);
+
+            form.submit();
+        }
+    };
+</script>

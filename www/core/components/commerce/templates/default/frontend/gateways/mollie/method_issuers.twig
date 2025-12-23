@@ -1,0 +1,19 @@
+<div class="c-payment-method-issuers__container">
+    <ul class="c-payment-method-issuers">
+        {% for issuer in issuers %}
+            <li class="c-payment-method-issuer">
+                <input
+                        type="radio"
+                        name="payment_method[{{ method }}][issuer]"
+                        value="{{ issuer.id }}"
+                        class="c-payment-method-issuer__input"
+                        id="c-pm{{ method }}-issuer-{{ issuer.id }}"
+                >
+                <label class="c-payment-method-issuer__label" for="c-pm{{ method }}-issuer-{{ issuer.id }}">
+                    <img class="c-payment-method-issuer__image" src="{{ issuer.image.svg }}" alt="{{ issuer.name }}">
+                    <span class="c-payment-method-issuer__name">{{ issuer.name }}</span>
+                </label>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

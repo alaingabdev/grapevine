@@ -1,0 +1,130 @@
+<div class="c-mollie-card-gateway c-creditcard-gateway">
+    <div class="form-row c-mollie-cardholder c-creditcard-cardholder">
+        <label for="c-mollie{{ method }}-cardholder">{{ lex('commerce.gateway.mollie.card_holder') }}</label>
+        <div id="c-mollie{{ method }}-cardholder" class="c-mollie-input" required></div>
+        <div id="c-mollie{{ method }}-cardholder-error" class="mollie-error"></div>
+    </div>
+
+    <div class="form-row c-mollie-cardholder c-creditcard-cardholder">
+        <label for="c-mollie{{ method }}-cardnumber">{{ lex('commerce.gateway.mollie.number') }}</label>
+        <div id="c-mollie{{ method }}-cardnumber" class="c-mollie-input" required></div>
+        <div id="c-mollie{{ method }}-cardnumber-error" class="mollie-error"></div>
+    </div>
+
+    <div class="form-row c-form-flex-row">
+        <div class="c-mollie-expiry-date c-creditcard-expiry-date">
+            <label for="c-mollie{{ method }}-expirydate">{{ lex('commerce.gateway.mollie.expiry_date') }}</label>
+            <div id="c-mollie{{ method }}-expirydate" class="c-mollie-input"></div>
+            <div id="c-mollie{{ method }}-expirydate-error" class="mollie-error"></div>
+        </div>
+        <div class="c-mollie-verification-code c-creditcard-verification-code">
+            <label for="c-mollie{{ method }}-verificationcode">{{ lex('commerce.gateway.mollie.cvc') }}</label>
+            <div id="c-mollie{{ method }}-verificationcode" class="c-mollie-input"></div>
+            <div id="c-mollie{{ method }}-verificationcode-error" class="mollie-error"></div>
+        </div>
+    </div>
+</div>
+<script>
+(function() {
+    CommercePayments.loadAsynchronously('https://js.mollie.com/v1/mollie.js', () => {
+        CommercePayments.onReady(function () {
+            var form = CommercePayments.getForm();
+            var btns = form.getElementsByTagName('button');
+            var mollie = Mollie('{{ profile_id }}', {locale: '{{ locale }}', testmode: {{ test_mode }} });
+
+            {# Styling info can be found here: https://docs.mollie.com/components/styling #}
+            var options = {
+                styles: {
+                    base: {
+                        color: '#000',
+                        backgroundColor: '#fff'
+                    }
+                }
+            };
+
+            var cardHolder = mollie.createComponent('cardHolder', options);
+            cardHolder.mount('#c-mollie{{ method }}-cardholder');
+            var cardHolderError = document.getElementById("c-mollie{{ method }}-cardholder-error");
+            cardHolder.addEventListener("change", function (event) {
+                if (event.error && event.touched) {
+                    cardHolderError.textContent = event.error;
+                } else {
+                    cardHolderError.textContent = "";
+                }
+            });
+
+            var cardNumber = mollie.createComponent('cardNumber', options);
+            cardNumber.mount('#c-mollie{{ method }}-cardnumber');
+            var cardNumberError = document.getElementById("c-mollie{{ method }}-cardnumber-error");
+            cardNumber.addEventListener("change", function (event) {
+                if (event.error && event.touched) {
+                    cardNumberError.textContent = event.error;
+                } else {
+                    cardNumberError.textContent = "";
+                }
+            });
+
+
+            var expiryDate = mollie.createComponent('expiryDate', options);
+            expiryDate.mount('#c-mollie{{ method }}-expirydate');
+            var expiryDateError = document.getElementById("c-mollie{{ method }}-expirydate-error");
+            expiryDate.addEventListener("change", function (event) {
+                if (event.error && event.touched) {
+                    expiryDateError.textContent = event.error;
+                } else {
+                    expiryDateError.textContent = "";
+                }
+            });
+
+            var verificationCode = mollie.createComponent('verificationCode', options);
+            verificationCode.mount('#c-mollie{{ method }}-verificationcode');
+            var verificationCodeError = document.getElementById("c-mollie{{ method }}-verificationcode-error");
+            verificationCode.addEventListener("change", function (event) {
+                if (event.error && event.touched) {
+                    verificationCodeError.textContent = event.error;
+                } else {
+                    verificationCodeError.textContent = "";
+                }
+            });
+
+            form.addEventListener('submit', function (e) {
+                if (Number(CommercePayments.getChosenMethodID()) === {{ method }}) {
+                    e.preventDefault();
+                    disableBtns(btns);
+
+                    mollie.createToken().then(function (result) {
+                        var token = result.token;
+                        var error = result.error;
+
+                        if (error) {
+                            console.log(error);
+                            enableBtns(btns);
+                            return;
+                        }
+
+                        var tokenInput = document.createElement('input');
+                        tokenInput.setAttribute('type', 'hidden');
+                        tokenInput.setAttribute('name', 'cardToken');
+                        tokenInput.setAttribute('value', token);
+                        form.appendChild(tokenInput);
+
+                        form.submit();
+                    });
+                }
+            });
+
+            function disableBtns(btns) {
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].disabled = true;
+                }
+            }
+
+            function enableBtns(btns) {
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].disabled = false;
+                }
+            }
+        });
+    });
+})()
+</script>

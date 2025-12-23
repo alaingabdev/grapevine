@@ -1,0 +1,49 @@
+{% for currency, details in currencies %}
+<div class="horizontal field commerce-field-pricing c-pricing-container"
+     data-currency-code="{{ currency }}"
+     data-currency="{{ details.currency|json_encode }}"
+     data-price-types="{{ details.price_types|json_encode }}"
+    >
+
+    <input type="hidden" class="c-pricing-value" name="{{ field.name }}[{{ currency }}]" value="{{ field.getValueAsArray()[currency]|json_encode }}">
+
+    <label class="c-pricing-label" for="{{ field.key }}-{{ field.name }}-{{ currency }}-regular">
+        {{ field.label }}
+        {% if currencies|length > 1 %}
+            ({{ details.currency.alpha_code }})
+        {% endif %}
+    </label>
+
+    <div class="c-pricing-types">
+        <input type="number"
+               id="{{ field.key }}-{{ field.name }}-{{ currency }}-regular"
+               class="c-price-type--input c-price-type--number c-price-type--regular-price"
+               data-name="regular_price"
+               value="{{ details.regular_price }}">
+
+        <ul class="c-pricing c-pricing__{{ currency }}"></ul>
+
+        <div class="c-pricing-add">
+            {% for type in available_types %}
+                <button type="button"
+                        class="c-pricing-add--btn ui small labeled icon primary button"
+                        data-type="{{ type.type }}"
+                        data-title="{{ type.title }}"
+                        data-template="{{ type.template }}"
+                        data-fields-repeat="{{ type.fields_repeat|default(0) }}"
+                        data-allow-multiple="{{ type.allow_multiple|default(0) }}"
+                >
+                    <i class="icon icon-plus"></i>
+                    {{ type.title }}
+                </button>
+            {% endfor %}
+        </div>
+
+        {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+    </div>
+
+
+</div>
+{% endfor %}
+
+{% include "admin/widgets/fields/_errors.twig" %}

@@ -1,0 +1,86 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %}">
+{#    <label for="{{ field.key }}-{{ field.name }}-date">{{ field.label }}</label>#}
+    {% set idx = 0 %}
+    {% for item in field.getValueAsArray() %}
+        <div class="four fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-name-{{ idx }}">{{ lex('commerce.name') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-name-{{ idx }}" name="{{ field.name }}[{{ idx }}][name]" type="text" value="{{ item.name }}">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-type-{{ idx }}">{{ lex('commerce.module.basiccustomfields.type') }}</label>
+                <select id="{{ field.key }}-{{ field.name }}-type-{{ idx }}" name="{{ field.name }}[{{ idx }}][type]">
+                    <option value="text" {% if item.type == 'text' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_text') }}</option>
+                    <option value="integer" {% if item.type == 'integer' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_integer') }}</option>
+                    <option value="float" {% if item.type == 'float' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_float') }}</option>
+                    <option value="date" {% if item.type == 'date' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_date') }}</option>
+                    <option value="time" {% if item.type == 'time' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_time') }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-step-{{ idx }}">{{ lex('commerce.module.basiccustomfields.step') }}</label>
+                <select id="{{ field.key }}-{{ field.name }}-step-{{ idx }}" name="{{ field.name }}[{{ idx }}][step]">
+                    <option value="*" {% if item.step == '*' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.step_any') }}</option>
+                    <option value="cart" {% if item.step == 'cart' %}selected="selected"{% endif %}>{{ lex('checkout.step_cart') }}</option>
+                    <option value="account" {% if item.step == 'account' %}selected="selected"{% endif %}>{{ lex('checkout.step_account') }}</option>
+                    <option value="address" {% if item.step == 'address' %}selected="selected"{% endif %}>{{ lex('checkout.step_address') }}</option>
+                    <option value="shipping" {% if item.step == 'shipping' %}selected="selected"{% endif %}>{{ lex('checkout.step_shipping') }}</option>
+                    <option value="payment" {% if item.step == 'payment' %}selected="selected"{% endif %}>{{ lex('checkout.step_payment') }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-required-{{ idx }}">
+                    {{ lex('commerce.module.basiccustomfields.required') }}
+                </label>
+                <label>
+                    <input id="{{ field.key }}-{{ field.name }}-required-{{ idx }}" name="{{ field.name }}[{{ idx }}][required]" type="checkbox" value="1" {% if item.required %}checked="checked"{% endif %}>
+                    {{ lex('yes') }}
+                </label>
+            </div>
+        </div>
+        {% set idx = idx + 1 %}
+    {% endfor %}
+
+    {% for i in 1..5 %}
+        <div class="four fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-name-{{ idx + i }}">{{ lex('commerce.name') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-name-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][name]" type="text" value="{{ item.name }}">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-type-{{ idx + i }}">{{ lex('commerce.module.basiccustomfields.type') }}</label>
+                <select id="{{ field.key }}-{{ field.name }}-type-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][type]">
+                    <option value="text" {% if item.type == 'text' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_text') }}</option>
+                    <option value="integer" {% if item.type == 'integer' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_integer') }}</option>
+                    <option value="float" {% if item.type == 'float' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_float') }}</option>
+                    <option value="date" {% if item.type == 'date' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_date') }}</option>
+                    <option value="time" {% if item.type == 'time' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.type_time') }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-step-{{ idx + i }}">{{ lex('commerce.module.basiccustomfields.step') }}</label>
+                <select id="{{ field.key }}-{{ field.name }}-step-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][step]">
+                    <option value="*" {% if item.type == '*' %}selected="selected"{% endif %}>{{ lex('commerce.module.basiccustomfields.step_any') }}</option>
+                    <option value="cart" {% if item.type == 'cart' %}selected="selected"{% endif %}>{{ lex('checkout.step_cart') }}</option>
+                    <option value="account" {% if item.type == 'account' %}selected="selected"{% endif %}>{{ lex('checkout.step_account') }}</option>
+                    <option value="address" {% if item.type == 'address' %}selected="selected"{% endif %}>{{ lex('checkout.step_address') }}</option>
+                    <option value="shipping" {% if item.type == 'shipping' %}selected="selected"{% endif %}>{{ lex('checkout.step_shipping') }}</option>
+                    <option value="payment" {% if item.type == 'payment' %}selected="selected"{% endif %}>{{ lex('checkout.step_payment') }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-required-{{ idx + i}}">
+                    {{ lex('commerce.module.basiccustomfields.required') }}
+                </label>
+                <label>
+                    <input id="{{ field.key }}-{{ field.name }}-required-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][required]" type="checkbox" value="1">
+                    {{ lex('yes') }}
+                </label>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

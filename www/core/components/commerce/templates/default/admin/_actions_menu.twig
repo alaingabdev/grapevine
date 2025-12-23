@@ -1,0 +1,21 @@
+<div class="ui small buttons">
+    <div class="ui simple dropdown icon button" tabindex="0">
+        {{ lex('commerce.actions') }}
+        <i class="dropdown icon"></i>
+        <div class="menu">
+            {% for action in actions %}
+                <a
+                        {% if action.url|length > 0 %}href="{{ action.url }}"{% endif %}
+                        {% if action.callback %}onclick="Commerce.Modal.callback({{ item.id }}); return false;"{% endif %}
+                        class="item {% if action.modal %}commerce-ajax-modal{% else %}commerce-ajax-fullpage{% endif %}"
+                        {% if action.new_window or action.newWindow %}target="_blank" rel="opener"{% endif %}
+                        {% if action.modal_title or action.modalTitle %}data-modal-title="{{ action.modal_title|default(action.modalTitle) }}"{% endif %}
+                        {% if refreshOnClose or action.refresh_on_close or action.refreshOnClose %}data-modal-refresh-on-close="true"{% endif %}
+                        tabindex="0">
+                    {% if action.icon %}<i class="icon {{ action.icon }}"></i>{% endif %}
+                    {{ action.title }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,195 @@
+/*******************************
+         Theme Overrides
+*******************************/
+
+.ui.form {
+    // Form styling inside a table
+    .ui.table & {
+        .inline.fields {
+            margin: 0;
+        }
+    }
+
+    // Some items have a label on top, some don't..
+    // So align everything to bottom in fields container
+    .fields {
+        align-items: end;
+    }
+
+    // Mute headers a little
+    h2,h3,h4 {
+        color: @mutedTextColor;
+    }
+
+    &.error {
+        color: @textColor !important;
+    }
+
+    .checkbox label {
+        font-weight: normal;
+    }
+
+    .help {
+        color: @mutedTextColor;
+    }
+
+    // Improve layout of non-segmented forms
+    .fieldset {
+        margin-bottom: 2em;
+    }
+
+    // Improve styling of inverted forms
+    .inverted & .field {
+        label {
+            color: #fff !important;
+            &:after {
+                color: fade(#fff, 60) !important;
+            }
+        }
+        input[type='field'],
+        textarea {
+            border: 1px solid #fff !important;
+        }
+    }
+
+    select {
+        height: 2.6em;
+        border-radius: .21428571rem;
+    }
+
+    // Improve layout of labels positioned next to fields
+    @media screen and (min-width: @tabletBreakpoint) {
+        .horizontal.field,
+        .horizontal.fields {
+            display: table;
+            width: 100%;
+
+            > label {
+                display: table-cell;
+                width: 30%;
+            }
+            > input,
+            > select {
+                vertical-align: middle;
+            }
+        }
+    }
+}
+.ui.segment.commerce-tabs {
+    padding-top: 0;
+}
+.ui.commerce-tabbed-form {
+    margin: 0 -1.5rem 1rem !important;
+    padding: 0 1.5rem;
+}
+.ui.tab-content {
+    display: none;
+    padding-bottom: 1.5rem;
+}
+.ui.tab-content.active {
+    display: block;
+}
+.c-pricing {
+    padding-top: 0.5rem;
+}
+.c-price-type {
+    background: rgba(238, 238, 238, 0.45);
+    margin-bottom: 0.5rem;
+    border-radius: 3px;
+    border: 1px solid rgba(34,36,38,.15);
+}
+.c-price-type--header {
+    display: flex;
+    align-items: center;
+    justify-content: stretch;
+    padding: .67rem .5rem .67rem 1rem !important;
+    margin-bottom: 0 !important;
+    background: #fff;
+    border-radius: 3px 3px 0 0;
+}
+.c-price-type--header-text {
+    margin-right: auto;
+    margin-left: 1rem;
+}
+.c-price-type--delete {
+    margin-right: 0;
+}
+.c-price-type--delete:hover,
+.c-price-type--delete:focus,
+.c-price-type--delete-row:hover,
+.c-price-type--delete-row:focus {
+    background-color: #d01919 !important;
+    color: #fff !important;
+}
+.c-price-type--sort {
+    cursor: move;
+}
+.c-price-type--label {
+    margin-bottom: 0 !important;
+}
+.c-price-type--fields {
+    display: flex;
+    flex-wrap: wrap;
+    padding: .67rem 0 0 1rem;
+}
+.c-price-type--field {
+    flex: 1 0 20%;
+    padding-right: 1rem;
+    min-width: 150px;
+    margin-bottom: 1rem !important;
+}
+.c-price-type--field.c-price-type--quantity {
+    min-width: 100px;
+}
+.c-price-type--delete-row {
+    align-self: flex-end;
+    margin-right: 1rem !important;
+    margin-bottom: 1rem !important;
+}
+.c-price-type--group .c-price-type--fields {
+    border-bottom: 1px dotted #ccc;
+}
+.c-price-type--add-row {
+    margin: 1rem !important;
+}
+.c-pricing-add--btn {
+    margin-bottom: 0.25rem !important;
+}
+.commerce-field-cdt-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-items: stretch;
+    margin-bottom: -0.5rem;
+}
+.commerce-field-cdt-date {
+    width: 100% !important;
+    margin-bottom: 0.5rem !important;
+}
+.commerce-field-cdt-time {
+    border-right: none !important;
+    border-radius: 3px 0 0 3px !important;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    width: auto !important;
+    margin-bottom: 0.5rem !important;
+}
+.commerce-field-cdt-time:focus + .commerce-field-cdt-offset {
+    border-color: #85b7d9;
+}
+.commerce-field-cdt-offset {
+    margin-bottom: 0.5rem !important;
+    width: auto;
+    padding: 0 0.5rem;
+    background: #f1f1f1;
+    border-radius: 0 3px 3px 0;
+    vertical-align: middle;
+    border: 1px solid rgba(34,36,38,.15);
+    display: flex;
+    align-items: center;
+    font-weight: normal;
+}
+.horizontal.hidden.field {
+    margin-bottom: 0;
+}

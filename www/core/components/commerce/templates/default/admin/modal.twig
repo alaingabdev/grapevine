@@ -1,0 +1,27 @@
+<div class="c commerce-modal-container">
+    <div id="commerce-modal-overlay"
+         aria-hidden="true"
+         role="dialog"
+         aria-labelledby="modal-modal-title">
+
+        <div id="commerce-modal" role="document" class="ui medium modal">
+            <button id="commerce-modal-close" class="commerce-modal-close ui icon button" type="button" aria-label="close">
+                &times;
+            </button>
+
+            <h1 id="commerce-modal-title" class="header">{{ lex('loading') }}</h1>
+
+            <section id="commerce-modal-content" class="content">
+                Content not found
+            </section>
+
+            <div class="modal-loading-mask">
+                <div class="modal-loading-spinner">
+                    <i class="icon icon-refresh icon-spin"></i> {{ lex('loading') }}
+                </div>
+            </div>
+
+            <div class="actions"></div>
+        </div>
+    </div>
+</div>

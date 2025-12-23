@@ -1,0 +1,30 @@
+{% if items|length > 0 %}
+<table class="shipment-items" style="
+    margin-left: 1em;
+    border-left: 3px solid #ddd;
+    margin-top: -6px;
+    border-bottom: 3px solid #ddd;
+    border-right: 3px solid #ddd;
+">
+    <thead>
+    <tr>
+        <th>{{ lex('commerce.sku') }}</th>
+        <th>{{ lex('commerce.name') }}</th>
+        <th>{{ lex('commerce.quantity') }}</th>
+        <th>{{ lex('commerce.barcode') }}</th>
+        <th>{{ lex('commerce.stock') }}</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td><a href="{{ admin_url('product', { product: item.product.id }) }}" class="commerce-ajax-modal">{{ item.sku }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{% if item.product.barcode > 0 %}{{ item.product.barcode }}{% else %}&nbsp;{% endif %}</td>
+            <td>{{ item.product.stock }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}

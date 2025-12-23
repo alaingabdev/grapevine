@@ -1,0 +1,40 @@
+<div class="ui horizontal divided relaxed list">
+    {% if order.reference %}
+    <div class="top aligned item">
+        <div class="content">
+            <div class="header">{{ lex('commerce.reference') }}</div>
+            <br>
+            {{ order.reference }}
+        </div>
+    </div>
+    {% endif %}
+    <div class="top aligned item">
+        <div class="content">
+            <div class="header">{{ lex('commerce.id') }}</div>
+            <br>
+            {{ order.id }}
+        </div>
+    </div>
+
+    <div class="top aligned item">
+        <div class="content">
+            <div class="header">{{ lex('commerce.user') }}</div>
+            <br>
+            {% if order.user > 0 and user.username %}
+                {{ user.username }}
+            {% else %}
+                {{ lex('commerce.guest_checkout') }}
+            {% endif %}
+        </div>
+    </div>
+
+    {% for fieldName, fieldRendered in fields %}
+        <div class="top aligned item">
+            <div class="content">
+                <div class="header">{{ lex('commerce.' ~ fieldName) }}</div>
+                <br>
+                {{ fieldRendered|raw }}
+            </div>
+        </div>
+    {% endfor %}
+</div>

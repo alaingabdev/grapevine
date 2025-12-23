@@ -1,0 +1,29 @@
+<?php
+
+$_lang['commerce.permission.base'] = 'Acces au tableau de contenus du Commerce';
+$_lang['commerce.permission.config'] = 'Acces a la section de Configuration de Commerce';
+$_lang['commerce.permission.config_statuses'] = 'Acces a la gestion de l\'etat du flux de travail, incluant les changements d\'etat et actions';
+$_lang['commerce.permission.config_payment_methods'] = 'Access aux methodes pour ajouter, editer et supprimer';
+$_lang['commerce.permission.config_delivery_types'] = 'Vous pouvez d\'ici ajouter, editer et supprimer les types de livraison';
+$_lang['commerce.permission.config_shipping_methods'] = 'Vous pouvez d\'ici ajouter, editer et supprimer les methodes d\'expedition';
+$_lang['commerce.permission.config_currencies'] = 'Vous pouvez d\'ici ajouter, editer et supprimer des monnaies et options formattees';
+$_lang['commerce.permission.config_tax_groups'] = 'Vous pouvez d\'ici ajouter, editer et supprimer les groupes d\'impots et regles d\'impots associees';
+$_lang['commerce.permission.config_modules'] = 'Vous pouvez d\'ici activer et deactiver les modules';
+$_lang['commerce.permission.customers'] = 'Vous pouvez d\'ici voir l\'action des clients au tableau de contenus, (et le module des Clients active)';
+$_lang['commerce.permission.discounts'] = 'Acces a la vue et offre de remises';
+$_lang['commerce.permission.discounts_coupons'] = 'Acces a la vue et gestion des codes des coupons (et le module des Coupons active )';
+$_lang['commerce.permission.discounts_user'] = 'Acces a la vue et gestion des remises specifiques offertes aux client (et le module d\'Uilisateurs et & les Remises du Groupe d\'Utilisateurs )';
+$_lang['commerce.permission.discounts_usergroup'] = 'Acces a la vue et gestion de remises specifiques du groupe d\'utilisateurs (et le module d\'Utilisateurs & Remises du Groupe d\'Utilisateurs active)';
+$_lang['commerce.permission.invoice'] = 'Il permet a telecharger les factures';
+$_lang['commerce.permission.order'] = 'Acces pour voir l\'information d\'ordres en detail, y inclus les produits achetes';
+$_lang['commerce.permission.orders'] = 'Acces pour voire la liste d\'ordres, contenant l\'information de client limitee.';
+$_lang['commerce.permission.order_change_items'] = 'Permet editer les articles d\'ordres sur un ordre';
+$_lang['commerce.permission.order_change_status'] = 'Permet a changer l\'etat d\'un ordre';
+$_lang['commerce.permission.order_change_address'] = 'Permet a ajouter o changer l\'adresse d\'expedition des clients';
+$_lang['commerce.permission.order_transactions'] = 'Acces a la vue des transactions, qui peut inclure des donnees personelles selon les methodes du paiement';
+$_lang['commerce.permission.order_messages'] = 'Acces aux messages d\'ordres, incluant  des donnees personelles des clients';
+$_lang['commerce.permission.order_messages_send'] = 'Permet a creer et envoyer des messages de nouveaux ordres aux clients';
+$_lang['commerce.permission.order_log'] = 'Acces a l\'ordre archive';
+$_lang['commerce.permission.order_manual_create'] = 'Allows creating orders manually in the dashboard.';
+$_lang['commerce.permission.products'] = 'Acces pour voir, editer et supprimer des produits du tableau des contenus et a travers TVs';
+$_lang['commerce.permission.reports'] = 'Acces aux reports et exports';

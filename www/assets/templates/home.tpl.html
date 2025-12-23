@@ -1,0 +1,74 @@
+[[$meta_header]]
+
+
+
+
+  <main>
+    <!-- Login -->
+    <section class="g-height-100vh- d-flex align-items-center g-bg-size-cover g-bg-pos-top-center" style="background-image: url(assets/images/2018-Grapevine-bg.jpg">
+      <div class="container g-py-100 g-pos-rel g-z-index-1">
+
+[[*content]]
+
+</div>
+</section>
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+<!-- JS Global Compulsory -->
+<script src="[[!modxMinify?&group=`globalJS`]]"></script>
+<!-- JS Implementing Plugins -->
+<script src="[[!modxMinify?&group=`pluginJS`]]"></script>
+<!-- JS Unify -->
+<script src="[[!modxMinify?&group=`unifyJS`]]"></script> 
+<!-- JS Customization -->
+<script src="assets/templates/js/custom.js"></script>
+
+  <!-- JS Plugins Init. -->
+  <script>
+
+
+
+    $(document).on('ready', function () {
+    
+
+        // initialization of popups
+        $.HSCore.components.HSPopup.init('.js-fancybox');
+
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+
+      });
+
+      $(window).on('load', function () {
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+        // initialization of HSMegaMenu component
+        $('.js-mega-menu').HSMegaMenu({
+          event: 'hover',
+          pageContainer: $('.container'),
+          breakpoint: 991
+        });
+      });
+
+      $(window).on('resize', function () {
+        setTimeout(function () {
+          $.HSCore.components.HSTabs.init('[role="tablist"]');
+        }, 200);
+      });
+
+
+   
+
+  </script>
+
+
+  
+[[$footer_analytics]]
+
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+<div class="commerce-section commerce-section-{{ key }}" id="commerce-section-{{ key }}" data-section="{{ key }}">
+    {% if title %}
+    <header class="commerce-section-header">
+        <h3 class="ui header">{% autoescape false %}{{ title }}{% endautoescape %}</h3>
+    </header>
+    {% endif %}
+    
+    <section class="commerce-section-body ui vertical segment">
+        {% autoescape false %}
+            {{ generated }}
+        {% endautoescape %}
+    </section>
+</div>

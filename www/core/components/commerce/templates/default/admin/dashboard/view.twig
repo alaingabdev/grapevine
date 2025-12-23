@@ -1,0 +1,130 @@
+<div class="ui basic segment" style="margin-top: 0; padding-top: 0;">
+    <div class="ui tablet reversed centered grid">
+        <div class="eleven wide column">
+
+            <div class="ui basic segment horizontal divider" style="margin-top: 0; padding-top: 0;">
+                <div class="c-dashboard">
+                    <div class="c-dashboard-period">
+                        <div class="c-dashboard-period__info">
+                            {{ lex('commerce.dashboard.showing_period', {period: lex('commerce.dashboard.period_' ~ period)}) }}
+                            ({{ from_date }} &mdash; {{ until_date }})
+                            &middot;
+                            <a href="{{ other_period_url }}" class="commerce-ajax-fullpage">
+                                {{ lex('commerce.dashboard.show_period', {period: lex('commerce.dashboard.period_' ~ other_period)}) }}
+                            </a>
+                        </div>
+                        {#                        <select class="c-dashboard-period__selector" id="c-dashboard-period-selector">#}
+                        {#                            <option value="1w">7 days ({{ from_date }}&mdash;{{ until_date }})</option>#}
+                        {#                            <option value="" disabled>More date options are coming</option>#}
+                        {#                            <option value="1m">Last month ({{ from_date }}&mdash;{{ until_date }})</option>#}
+                        {#                        </select>#}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui three small blue statistics">
+                {% for statistic in statistics %}
+                <div class="statistic">
+                    <div class="label" style="padding: 0.5em;">
+                        {{ statistic.label }}
+                    </div>
+                    <div class="value">
+                        {{ statistic.value }}
+                        {% if statistic.previous != -1 %}
+                        <div class="previous" style="font-size: 2rem; text-transform: none">
+                            {% if statistic.improved %}
+                                <span class="ui green small text" style="font-size: 2rem;"><i class="icon icon-arrow-up"></i></span>
+                            {% else %}
+                                <span class="ui red small text" style="font-size: 2rem;"><i class="icon icon-arrow-down"></i></span>
+                            {% endif %}
+
+                            {{ statistic.previous }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="c-dashboard-chart" style="margin-top: 3rem;">
+                <canvas id="c-dashboard-chart-canvas" width="{{ width }}" height="{{ height }}"></canvas>
+                <script>
+                    (function() {
+                        var ctx = document.getElementById("c-dashboard-chart-canvas").getContext('2d');
+                        var myChart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: {{ chart_data.labels|json_encode|raw }},
+                                datasets: {{ chart_data.data|json_encode|raw }},
+                            },
+                            options: {
+                                scales: {
+                                    yAxes: [{
+                                        ticks: {
+                                            beginAtZero: true,
+                                        }
+                                    }],
+                                    xAxes: [{
+                                        type: 'time'
+                                    }]
+                                }
+                            }
+                        });
+                    })()
+                </script>
+            </div>
+
+            <div class="ui two column grid" style="margin-top: 30px;">
+                <div class="column">
+                    <h3 class="ui header">{{ lex('commerce.top_products_revenue') }}</h3>
+                    {{ top_5_products_revenue|raw }} {# Raw to prevent escaping twice #}
+                </div>
+                <div class="column">
+                    <h3 class="ui header">{{ lex('commerce.top_products_sales_count') }}</h3>
+                    {{ top_5_products_sales_count|raw }}
+                </div>
+            </div>
+        </div>
+
+        <div class="five wide column">
+            <h3 class="ui header">Latest Orders</h3>
+            <div class="ui segments">
+                {% for order in orders %}
+                    <a href="{{ admin_url('order', {order: order.id}) }}" class="ui segment commerce-ajax-fullpage" style="display: block">
+                        <h4 class="ui header">
+                            <span href="{{ admin_url('order', {order: order.id}) }}" class="commerce-ajax-fullpage ui blue text">
+                                {{ order.reference }}
+
+                                {% if order.reference != order.id %}
+                                    <span style="color: #999;font-weight: 400;">
+                                       &middot; {{ lex('commerce.id') }} {{ order.id }}
+                                    </span>
+                                {% endif %}
+                            </span>
+                            <span class="ui right floated sub header">
+                                {{ order.received_on|smart_date }}
+                            </span>
+                        </h4>
+
+                        <div class="ui content grid">
+                            <div class="ten wide column commerce-order-grid-address">
+                                {{ order.billing_address|format_address }}
+                            </div>
+                            <div class="six wide column right aligned" style="display: flex; flex-direction: column;">
+                                {{ order.status|raw }}
+
+                                <div style="margin-top: auto;">
+                                    <span class="ui blue text" style="font-size: 1.5rem; font-weight: 500;">{{ order.total_formatted }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="ui segment">
+                        <p>You've not yet received any orders. When you do, the last 5 will show here.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

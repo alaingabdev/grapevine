@@ -1,0 +1,19 @@
+<div class="commerce-productstv" id="commerce-productstv-{{ tv.id }}">
+    <input type="hidden" class="commerce-productstv-value" id="tv{{ tv.id }}" name="tv{{ tv.id }}" value="{{ tv.value }}">
+    <div class="commerce-productstv-toolbar">
+        <a href="{{ admin_url("product/create", {class_key: params.product_type|default("comProduct")}) }}" class="commerce-ajax-modal commerce-productstv-add-product" target="_blank">
+            {{ lex('commerce.product.add') }}
+        </a>
+        <button type="button" class="commerce-productstv-find-product" data-href="{{ admin_url("products/link") }}">
+            {{ lex('commerce.productstv.link_product') }}
+        </button>
+    </div>
+
+    <div class="commerce-productstv-products-wrapper">
+        <ul class="commerce-productstv-products" data-max-products="{{ params.max_products|default("0") }}">
+            {% for product in products %}
+                {% include "admin/tvs/products/item.twig" %}
+            {% endfor %}
+        </ul>
+    </div>
+</div>

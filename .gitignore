@@ -1,0 +1,62 @@
+c0331_backup-20250615T032757.1749976077.1982.sql
+
+.ddev/*
+
+# ========================
+# MODX .gitignore (www/ install)
+# ========================
+
+# Core system files
+www/core/cache/
+www/core/export/
+www/core/packages/
+www/core/config/config.inc.php
+www/core/logs/
+www/core/storage/
+
+# Uploaded media and assets
+www/assets/cache/
+www/assets/images/
+www/assets/uploads/
+www/assets/tmp/
+www/assets/.thumbs/
+www/assets/thumbs/
+
+# Keep components, ignore only their caches
+!www/assets/components/
+www/assets/components/*/cache/
+!www/core/components/
+!www/core/components/custom/
+
+# User-specific config
+www/config.core.php
+www/connectors/config.core.php
+www/manager/config.core.php
+
+www/pma-565q8j/
+
+# IDE and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Composer & vendor
+vendor/
+composer.lock
+
+# Node & frontend build
+node_modules/
+dist/
+build/
+npm-debug.log
+ftp-export/
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.old
+*.orig

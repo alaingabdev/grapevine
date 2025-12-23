@@ -1,0 +1,30 @@
+<?php
+
+namespace modmore\Commerce\Admin\Modules\Discounts\User;
+
+use modmore\Commerce\Admin\Sections\SimpleSection;
+use modmore\Commerce\Admin\Page;
+
+class Update extends Page
+{
+    public $key = 'discounts/user_discounts/update';
+    public $title = 'commerce.update_discount';
+    public static $permissions = ['commerce', 'commerce_discounts', 'commerce_discounts_user'];
+
+    public function setUp()
+    {
+        $objectId = (int)$this->getOption('id', 0);
+        $exists = $this->adapter->getCount('comUserDiscount', ['id' => $objectId, 'removed' => false]);
+
+        if ($exists) {
+            $section = new SimpleSection($this->commerce, [
+                'title' => $this->title
+            ]);
+            $section->addWidget((new Form($this->commerce, ['isUpdate' => true, 'id' => $objectId]))->setUp());
+            $this->addSection($section);
+            return $this;
+        }
+
+        return $this->returnError($this->adapter->lexicon('commerce.item_not_found'));
+    }
+}

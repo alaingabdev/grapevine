@@ -1,0 +1,75 @@
+<h3 class="ui header">Checklist</h3>
+
+<div class="ui segment">
+    <div class="ui relaxed divided list">
+        {% for check in checks %}
+            <div class="item c-configuration-check c-configuration-check-{{ check.status }}">
+                {% if check.status == 'success' %}
+                    <i class="green check icon"></i>
+                {% elseif check.status == 'warning' %}
+                    <i class="orange warning sign icon"></i>
+                {% else %}
+                    <i class="red warning circle icon"></i>
+                {% endif %}
+                <div class="content">
+                    <div class="header">{{ check.title }}</div>
+                    <div class="description">{% autoescape false %}{{ check.message }}{% endautoescape %}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="ui hidden divider"></div>
+
+{% if launchable %}
+    <div class="ui positive message">
+        <p>{{ lex('commerce.ready_to_launch') }}</p>
+
+        <p>
+            {% if mode == 'test' %}
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'live' }) }}" class="commerce-ajax-modal ui primary button">
+                    {{ lex('commerce.set_to_live') }}
+                </a>
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'disabled' }) }}" class="commerce-ajax-modal ui negative button">
+                    {{ lex('commerce.set_to_disabled') }}
+                </a>
+            {% elseif mode == 'live' %}
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'test' }) }}" class="commerce-ajax-modal ui primary button">
+                    {{ lex('commerce.set_to_test') }}
+                </a>
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'disabled' }) }}" class="commerce-ajax-modal ui negative button">
+                    {{ lex('commerce.set_to_disabled') }}
+                </a>
+            {% elseif mode == 'disabled' %}
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'live' }) }}" class="commerce-ajax-modal ui primary button">
+                    {{ lex('commerce.set_to_live') }}
+                </a>
+                <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'test' }) }}" class="commerce-ajax-modal ui primary button">
+                    {{ lex('commerce.set_to_test') }}
+                </a>
+            {% endif %}
+        </p>
+    </div>
+{% else %}
+    <div class="ui warning message">
+        <p>{{ lex('commerce.not_ready_to_launch') }}</p>
+
+        {% if mode == 'test' %}
+            <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'disabled' }) }}" class="commerce-ajax-modal ui negative button">
+                {{ lex('commerce.set_to_disabled') }}
+            </a>
+        {% elseif mode == 'live' %}
+            <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'test' }) }}" class="commerce-ajax-modal ui primary button">
+                {{ lex('commerce.set_to_test') }}
+            </a>
+            <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'disabled' }) }}" class="commerce-ajax-modal ui negative button">
+                {{ lex('commerce.set_to_disabled') }}
+            </a>
+        {% elseif mode == 'disabled' %}
+            <a href="{{ admin_url('configuration/checklist/set_mode', { mode: 'test' }) }}" class="commerce-ajax-modal ui primary button">
+                {{ lex('commerce.set_to_test') }}
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

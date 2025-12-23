@@ -1,0 +1,1329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ * Commerce
+ *
+ * Copyright 2011 by Mark Hamstra <hello@markhamstra.com>
+ *
+ * This file is part of Commerce.
+ *
+ * Commerce is confidential for Mark Hamstra use only.
+-->
+<model package="commerce" baseClass="comSimpleObject" platform="mysql" version="1.1">
+    <!--
+        Base rules:
+        - Each object needs to extend comSimpleObject; this contains a class_key field + index so we can extend
+        - Each object needs its table to be prefixed by commerce_ to scope the tables to the package
+        - Each object is prefixed with "com" (short for Commerce), in camelCase.
+        - If an object relates heavily to another one (Cart -> Item in a Cart), the "child" is prefixed with the "parent",
+          so the example would be comOrderItem instead of comItem or comItemInCart.
+        - Incrementing IDs (and their FKs) have a length of 10 characters, int.
+    -->
+
+    <!--
+        # Formatters
+
+        The comSimpleObject adds a new feature to the model which is Formatters. Basically, when a formatter is specified
+        on a field, and you call $object->toArray(), it will add extra items to the returned array for each field that has
+        a formatter specified. Calling $object->get('field_key_formatted') will get the value of 'field_key' and also format
+        it accordingly.
+
+        Available formatters:
+        - financial: turns int 1250 into string €12.50, keeping currency and formatting settings in mind
+        - filesize: turns an int number of bytes into a more human readable presentation in kb/mb/gb etc.
+        - datetime: formats a UNIX timestamp into a full date and time based on commerce.datetime_format setting (strftime)
+        - date: formats a UNIX timestamp as a date based on the commerce.date_format (strftime)
+        - time: formats a UNIX timestamp as a time based on the commerce.time_format (strftime)
+
+        To specify a formatter, simply add it to the schema like so:
+
+        <field key="tax" formatter="financial" ... />
+    -->
+
+    <!--
+        Base comSimpleObject class
+
+        This base class contains various bits of logic to make things like the formatters working, and allowing extended
+        objects through xPDO inheritance. It also has a number of convenience methods.
+    -->
+    <object class="comSimpleObject" extends="xPDOSimpleObject" inherit="single">
+        <!-- With a class_key field, and inherit set to single, xPDO will automatically load extended objects  -->
+        <field key="class_key" dbtype="varchar" precision="100" phptype="string" null="false" default="" index="index" />
+        <!-- Properties array for storing extended information -->
+        <field key="properties" dbtype="text" phptype="array" null="true" />
+
+        <index alias="class_key" name="class_key" primary="false" unique="false" type="BTREE">
+            <column key="class_key" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comCurrency" table="commerce_currency" extends="comSimpleObject" inherit="single">
+        <field key="name" dbtype="varchar" precision="100" phptype="string" null="false" default="" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="alpha_code" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="numeric_code" dbtype="int" precision="5" phptype="integer" null="false" default="0" />
+        <field key="subunits" dbtype="int" precision="5" phptype="integer" null="false" default="0" />
+        <field key="prefix" dbtype="varchar" precision="20" phptype="string" null="false" default="" />
+        <field key="suffix" dbtype="varchar" precision="20" phptype="string" null="false" default="" />
+        <field key="decimal_point" dbtype="varchar" precision="20" phptype="string" null="false" default="" />
+        <field key="thousands_separator" dbtype="varchar" precision="20" phptype="string" null="false" default="" />
+
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+        <index alias="alpha_code" name="alpha_code" primary="false" unique="false" type="BTREE">
+            <column key="alpha_code" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comProduct" table="commerce_product" extends="comSimpleObject" inherit="single">
+        <field key="sku" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="barcode" dbtype="bigint" precision="20" phptype="string" null="true" default="" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="pricing" dbtype="text" phptype="string" null="true" default="" />
+        <!--<field key="sale_price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />-->
+        <!--<field key="sale_price_from" formatter="datetime" dbtype="int" precision="20" phptype="integer" null="false" default="0" />-->
+        <!--<field key="sale_price_until" formatter="datetime" dbtype="int" precision="20" phptype="integer" null="false" default="0" />-->
+        <field key="stock" dbtype="int" precision="20" phptype="integer" null="true" default="0" />
+        <field key="stock_infinite" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="weight" dbtype="decimal" precision="20,3" phptype="float" null="true" default="0.000" />
+        <field key="weight_unit" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="image" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="tax_group" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="delivery_type" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <!-- The Target links it to another object (e.g. resource or custom product table), but could also be empty (0). -->
+        <field key="target" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <!-- Soft remove products -->
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+
+        <index alias="sku" name="sku" primary="false" unique="false" type="BTREE">
+            <column key="sku" length="" collation="A" null="false" />
+        </index>
+        <index alias="barcode" name="barcode" primary="false" unique="false" type="BTREE">
+            <column key="barcode" length="" collation="A" null="false" />
+        </index>
+        <index alias="name" name="name" primary="false" unique="false" type="BTREE">
+            <column key="name" length="" collation="A" null="false" />
+        </index>
+        <index alias="stock" name="stock" primary="false" unique="false" type="BTREE">
+            <column key="stock" length="" collation="A" null="false" />
+        </index>
+        <index alias="stock_infinite" name="stock_infinite" primary="false" unique="false" type="BTREE">
+            <column key="stock_infinite" length="" collation="A" null="false" />
+        </index>
+        <index alias="tax_group" name="tax_group" primary="false" unique="false" type="BTREE">
+            <column key="tax_group" length="" collation="A" null="false" />
+        </index>
+        <index alias="delivery_type" name="delivery_type" primary="false" unique="false" type="BTREE">
+            <column key="delivery_type" length="" collation="A" null="false" />
+        </index>
+        <index alias="target" name="target" primary="false" unique="false" type="BTREE">
+            <column key="target" length="" collation="A" null="false" />
+        </index>
+
+        <composite alias="PriceIndex" class="comProductPriceIndex" local="id" foreign="product" cardinality="many" owner="local" />
+    </object>
+
+    <object class="comResourceProduct" extends="comProduct">
+        <aggregate alias="Target" class="modResource" local="target" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comProductBundle" extends="comProduct">
+        <aggregate alias="Products" class="comProductBundleProduct" local="id" foreign="bundle" cardinality="many" owner="local" />
+    </object>
+    <object class="comProductBundleProduct" table="commerce_product_bundle_product" extends="comSimpleObject">
+        <field key="bundle" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="product" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="quantity" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+
+        <aggregate alias="Bundle" class="comProductBundle" local="bundle" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Product" class="comProduct" local="product" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="bundle" name="bundle" primary="false" unique="false" type="BTREE">
+            <column key="bundle" length="" collation="A" null="false" />
+        </index>
+        <index alias="product" name="product" primary="false" unique="false" type="BTREE">
+            <column key="product" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <!-- Example of defining a custom type of product. In this case it's a Package Product.
+    <object class="comPackageProduct" extends="comProduct">
+        <aggregate alias="Target" class="mpPackage" local="target" foreign="id" cardinality="one" owner="foreign" />
+    </object>-->
+
+    <object class="comProductPriceIndex" table="commerce_product_priceidx" extends="comSimpleObject" inherit="single">
+        <field key="product" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="price" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+
+        <!--<field key="target" dbtype="varchar" precision="190" phptype="string" null="true" default="" />-->
+        <!--<field key="target_id" dbtype="int" precision="10" phptype="integer" null="true" default="0" />-->
+
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="product" name="product" primary="false" unique="false" type="BTREE">
+            <column key="product" length="" collation="A" null="false" />
+        </index>
+        <index alias="price" name="price" primary="false" unique="false" type="BTREE">
+            <column key="price" length="" collation="A" null="false" />
+        </index>
+        <!--<index alias="target" name="target" primary="false" unique="false" type="BTREE">-->
+        <!--<column key="target" length="" collation="A" null="false" />-->
+        <!--</index>-->
+        <!--<index alias="target_id" name="target_id" primary="false" unique="false" type="BTREE">-->
+        <!--<column key="target_id" length="" collation="A" null="false" />-->
+        <!--</index>-->
+    </object>
+
+    <object class="comProductMatrix" table="commerce_product_matrix" extends="comSimpleObject" inherit="single">
+        <field key="principal" dbtype="varchar" precision="190" phptype="string" null="false" default="modResource" />
+        <field key="principal_id" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="principal_field" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+
+        <field key="column_name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="row_name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="sku_template" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="name_template" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description_template" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="overwrite_sku" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+        <field key="overwrite_name" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+        <field key="overwrite_description" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="base_price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="pricing" dbtype="text" phptype="string" null="true" default="" />
+        <field key="base_weight" dbtype="decimal" precision="20,3" phptype="float" null="true" default="0.000" />
+        <field key="weight_unit" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="tax_group" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="delivery_type" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <!-- Soft remove -->
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+
+        <index alias="principal" name="principal" primary="false" unique="false" type="BTREE">
+            <column key="principal" length="" collation="A" null="false" />
+        </index>
+        <index alias="principal_id" name="principal_id" primary="false" unique="false" type="BTREE">
+            <column key="principal_id" length="" collation="A" null="false" />
+        </index>
+        <index alias="principal_field" name="principal_field" primary="false" unique="false" type="BTREE">
+            <column key="principal_field" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comProductMatrixColumn" table="commerce_product_matrix_col" extends="comSimpleObject" inherit="single">
+        <field key="matrix" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="sortorder" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <field key="sku" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="price_change" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="pricing" dbtype="text" phptype="string" null="true" default="" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+
+        <index alias="matrix" name="matrix" primary="false" unique="false" type="BTREE">
+            <column key="matrix" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Matrix" class="comProductMatrix" local="matrix" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comProductMatrixRow" table="commerce_product_matrix_row" extends="comSimpleObject" inherit="single">
+        <field key="matrix" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="sortorder" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <field key="sku" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="price_change" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="pricing" dbtype="text" phptype="string" null="true" default="" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+
+        <index alias="matrix" name="matrix" primary="false" unique="false" type="BTREE">
+            <column key="matrix" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Matrix" class="comProductMatrix" local="matrix" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comProductMatrixProduct" extends="comProduct">
+        <field key="matrix" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="column" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="row" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <index alias="matrix" name="matrix" primary="false" unique="false" type="BTREE">
+            <column key="matrix" length="" collation="A" null="false" />
+        </index>
+        <index alias="column" name="column" primary="false" unique="false" type="BTREE">
+            <column key="column" length="" collation="A" null="false" />
+        </index>
+        <index alias="row" name="row" primary="false" unique="false" type="BTREE">
+            <column key="row" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Matrix" class="comProductMatrix" local="matrix" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Column" class="comProductMatrixColumn" local="column" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Row" class="comProductMatrixRow" local="row" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+
+    <!--  ___          _
+         / _ \ _ __ __| | ___ _ __ ___
+        | | | | '__/ _` |/ _ \ '__/ __|
+        | |_| | | | (_| |  __/ |  \__ \
+         \___/|_|  \__,_|\___|_|  |___/ -->
+    <object class="comOrder" table="commerce_order" extends="comSimpleObject" inherit="single">
+        <field key="secret" dbtype="varchar" precision="191" phptype="string" null="false" default="" />
+        <field key="test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="status" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="payment_status" dbtype="varchar" precision="30" phptype="string" null="false" default="" />
+        <field key="origin" dbtype="varchar" precision="40" phptype="string" null="false" default="checkout" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="context" dbtype="varchar" precision="190" phptype="string" null="true" default="web" />
+        <field key="reference" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="reference_incr" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <field key="subtotal" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="discount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="shipping" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="transaction" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_before_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_ex_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_authorized" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_paid" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_refunded" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_due" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_quantity" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="received_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="last_updated_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="status_updated_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <field key="created_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="last_updated_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="status_updated_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+
+        <field key="shipping_method" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="parent" dbtype="int" precision="10" phptype="int" null="true" default="0" />
+        <field key="user" dbtype="int" precision="10" phptype="int" null="true" default="0" />
+
+        <composite alias="Items" class="comOrderItem" local="id" foreign="order" cardinality="many" owner="local" />
+        <composite alias="Addresses" class="comOrderAddress" local="id" foreign="order" cardinality="many" owner="local" />
+        <composite alias="Transactions" class="comTransaction" local="id" foreign="order" cardinality="many" owner="local" />
+        <composite alias="Logs" class="comOrderLog" local="id" foreign="order" cardinality="many" owner="local" />
+        <aggregate alias="Context" class="modContext" local="context" foreign="key" cardinality="one" owner="foreign" />
+        <aggregate alias="Status" class="comStatus" local="status" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="CreatedBy" class="modUser" local="created_by" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="LastUpdatedBy" class="modUser" local="last_updated_by" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="StatusUpdatedBy" class="modUser" local="status_updated_by" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="ShippingMethod" class="comShippingMethod" local="shipping_method" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Parent" class="comOrder" local="parent" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="User" class="modUser" local="user" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Descendants" class="comOrder" local="id" foreign="parent" cardinality="many" owner="local" />
+
+        <index alias="secret" name="secret" primary="false" unique="false" type="BTREE">
+            <column key="secret" length="" collation="A" null="false" />
+        </index>
+        <index alias="test" name="test" primary="false" unique="false" type="BTREE">
+            <column key="test" length="" collation="A" null="false" />
+        </index>
+        <index alias="origin" name="origin" primary="false" unique="false" type="BTREE">
+            <column key="origin" length="" collation="A" null="false" />
+        </index>
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="context" name="context" primary="false" unique="false" type="BTREE">
+            <column key="context" length="" collation="A" null="false" />
+        </index>
+        <index alias="reference" name="reference" primary="false" unique="false" type="BTREE">
+            <column key="reference" length="" collation="A" null="false" />
+        </index>
+        <index alias="reference_incr" name="reference_incr" primary="false" unique="false" type="BTREE">
+            <column key="reference_incr" length="" collation="A" null="false" />
+        </index>
+        <index alias="subtotal" name="subtotal" primary="false" unique="false" type="BTREE">
+            <column key="subtotal" length="" collation="A" null="false" />
+        </index>
+        <index alias="total" name="total" primary="false" unique="false" type="BTREE">
+            <column key="total" length="" collation="A" null="false" />
+        </index>
+        <index alias="status" name="status" primary="false" unique="false" type="BTREE">
+            <column key="status" length="" collation="A" null="false" />
+        </index>
+        <index alias="payment_status" name="payment_status" primary="false" unique="false" type="BTREE">
+            <column key="payment_status" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="received_on" name="received_on" primary="false" unique="false" type="BTREE">
+            <column key="received_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="last_updated_on" name="last_updated_on" primary="false" unique="false" type="BTREE">
+            <column key="last_updated_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="status_updated_on" name="status_updated_on" primary="false" unique="false" type="BTREE">
+            <column key="status_updated_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_by" name="created_by" primary="false" unique="false" type="BTREE">
+            <column key="created_by" length="" collation="A" null="false" />
+        </index>
+        <index alias="shipping_method" name="shipping_method" primary="false" unique="false" type="BTREE">
+            <column key="shipping_method" length="" collation="A" null="false" />
+        </index>
+        <index alias="parent" name="parent" primary="false" unique="false" type="BTREE">
+            <column key="parent" length="" collation="A" null="false" />
+        </index>
+        <index alias="user" name="user" primary="false" unique="false" type="BTREE">
+            <column key="user" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comCartOrder" extends="comOrder" />
+    <object class="comSessionCartOrder" extends="comCartOrder" />
+    <object class="comProcessingOrder" extends="comOrder" />
+    <object class="comCompletedOrder" extends="comOrder" />
+    <object class="comCancelledOrder" extends="comOrder" />
+
+    <object class="comOrderLock" table="commerce_order_lock" extends="xPDOObject">
+        <field key="target" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="granted_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="expires_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <index alias="target" name="target" primary="true" unique="true" type="BTREE">
+            <column key="target" length="" collation="A" null="false" />
+        </index>
+        <index alias="expires_on" name="expires_on" primary="false" unique="false" type="BTREE">
+            <column key="expires_on" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comOrderField" table="commerce_order_field" extends="comSimpleObject">
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="type" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="value" dbtype="text" precision="190" phptype="string" null="false" default="" />
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="name" name="name" primary="false" unique="false" type="BTREE">
+            <column key="name" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comOrderItem" table="commerce_order_item" extends="comSimpleObject">
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="product" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="idx" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+
+        <!-- Status of the item in the order -->
+        <field key="status" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="allow_update" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+        <field key="is_manual_price" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="tax_group" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="delivery_type" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="shipment" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+
+        <!-- The following fields are retrieved from the Product, but stored with the item for historic purposes -->
+        <field key="sku" dbtype="varchar" precision="190" phptype="string" null="false" default="(missing sku)" />
+        <field key="name" dbtype="varchar" precision="1024" phptype="string" null="false" default="(missing name)" />
+        <field key="name_primary" dbtype="varchar" precision="1024" phptype="string" null="false" default="(missing name)" />
+        <field key="link" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+        <field key="description_primary" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+        <field key="price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="regular_price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="price_label" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="image" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+
+        <!-- How many & how much? -->
+        <field key="quantity" dbtype="int" precision="20" phptype="integer" null="false" default="1" />
+        <field key="subtotal_before_extra" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="extra" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="subtotal" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="discount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="shipping" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_before_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total_ex_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <!-- Some additional, common, fields that are not filled by Commerce automatically but available for modules -->
+        <field key="comment" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Product" class="comProduct" local="product" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="TaxGroup" class="comTaxGroup" local="tax_group" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="DeliveryType" class="comDeliveryType" local="delivery_type" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Shipment" class="comOrderShipment" local="shipment" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="status" name="status" primary="false" unique="false" type="BTREE">
+            <column key="status" length="" collation="A" null="false" />
+        </index>
+        <index alias="shipment" name="shipment" primary="false" unique="false" type="BTREE">
+            <column key="shipment" length="" collation="A" null="false" />
+        </index>
+        <index alias="product" name="product" primary="false" unique="false" type="BTREE">
+            <column key="product" length="" collation="A" null="false" />
+        </index>
+        <index alias="tax_group" name="tax_group" primary="false" unique="false" type="BTREE">
+            <column key="tax_group" length="" collation="A" null="false" />
+        </index>
+        <index alias="delivery_type" name="delivery_type" primary="false" unique="false" type="BTREE">
+            <column key="delivery_type" length="" collation="A" null="false" />
+        </index>
+        <index alias="idx" name="idx" primary="false" unique="false" type="BTREE">
+            <column key="idx" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comSessionCartOrderItem" extends="comOrderItem" />
+
+    <object class="comOrderShipment" table="commerce_order_shipment" extends="comSimpleObject" inherit="single">
+        <field key="test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="delivery_type" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="status" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="method" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+<!--        <field key="shipment_name" dbtype="varchar" precision="250" phptype="string" null="true" default="" />-->
+        <field key="tracking_reference" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+<!--        <field key="expected_delivery_from" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />-->
+<!--        <field key="expected_delivery_until" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />-->
+
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="product_quantity" dbtype="int" precision="20" phptype="integer" null="false" default="1" />
+        <field key="product_value" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="product_value_ex_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="weight" dbtype="decimal" precision="20,3" phptype="float" null="false" default="0.000" />
+        <field key="weight_unit" dbtype="varchar" precision="190" phptype="string" null="false" default="kg" />
+
+        <field key="fee" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="is_inclusive" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="tax_group" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="tax_rate" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="tax_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="fee_ex_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="tax_amount" formatter="financial" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="fee_incl_tax" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <index alias="test" name="test" primary="false" unique="false" type="BTREE">
+            <column key="test" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="delivery_type" name="delivery_type" primary="false" unique="false" type="BTREE">
+            <column key="delivery_type" length="" collation="A" null="false" />
+        </index>
+        <index alias="method" name="method" primary="false" unique="false" type="BTREE">
+            <column key="method" length="" collation="A" null="false" />
+        </index>
+        <index alias="tax_rate" name="tax_rate" primary="false" unique="false" type="BTREE">
+            <column key="tax_rate" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="DeliveryType" class="comDeliveryType" local="delivery_type" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Method" class="comShippingMethod" local="method" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+
+    <object class="comInvoice" table="commerce_invoice" extends="comSimpleObject" inherit="single">
+        <field key="test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="context" dbtype="varchar" precision="190" phptype="string" null="true" default="web" />
+        <field key="reference" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="reference_incr" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <field key="template" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="raw_data" dbtype="text" phptype="array" null="true" />
+        <field key="file_name" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+
+        <index alias="test" name="test" primary="false" unique="false" type="BTREE">
+            <column key="test" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="context" name="context" primary="false" unique="false" type="BTREE">
+            <column key="context" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="reference" name="reference" primary="false" unique="false" type="BTREE">
+            <column key="reference" length="" collation="A" null="false" />
+        </index>
+        <index alias="reference_incr" name="reference_incr" primary="false" unique="false" type="BTREE">
+            <column key="reference_incr" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+
+    <!-- DeliveryType = "pallet", "box", "digital"
+    ShippingMethood's for pallet are:
+        - Free over €750
+        - Weight-based below €750
+    ShippingMethod's for "box" are:
+        - Free over €75
+        - Weight-based below €750
+    ShippingMethod's for "digital" are:
+        - Free
+
+    All create a comOrderShipment record with the order, delivery type, and selected shipping method. All products define the
+    acceptable delivery type (and thus, shipping methods). Delivery types OR shipping methods (which one??) should handle
+    initiating/completing a delivery (e.g. create a tracking code and packing slip, or send an email with download file).
+
+    -->
+    <object class="comDeliveryType" table="commerce_delivery_type" extends="comSimpleObject" inherit="single">
+        <field key="name" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="description" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="checkout_description" dbtype="text" phptype="string" null="true" default="" />
+        <field key="shipment_type" dbtype="varchar" precision="191" phptype="string" null="true" default="comOrderShipment" />
+        <field key="shipping_step" dbtype="varchar" precision="191" phptype="string" null="true" default="depends" />
+        <field key="tax_group" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+        <index alias="tax_group" name="tax_group" primary="false" unique="false" type="BTREE">
+            <column key="tax_group" length="" collation="A" null="false" />
+        </index>
+        <index alias="shipment_type" name="shipment_type" primary="false" unique="false" type="BTREE">
+            <column key="shipment_type" length="" collation="A" null="false" />
+        </index>
+        <index alias="shipping_step" name="shipment_type" primary="false" unique="false" type="BTREE">
+            <column key="shipping_step" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <!--<object class="comDeliveryTypeDigitalDownload" extends="comDeliveryType" inherit="single" />-->
+
+    <object class="comShippingMethod" table="commerce_shipping_method" extends="comSimpleObject" inherit="single">
+        <field key="delivery_type" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="enabled_in_test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="enabled_in_live" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="name" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="description" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="email_note" dbtype="text" phptype="string" null="true" default="" />
+        <field key="price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="price_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="minimum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="minimum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="allowed_contexts" dbtype="text" phptype="string" null="true" default="" />
+        <field key="countries" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="sortorder" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <aggregate alias="DeliveryType" class="comDeliveryType" local="delivery_type" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="enabled_in_test" name="enabled_in_test" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_test" length="" collation="A" null="false" />
+        </index>
+        <index alias="enabled_in_live" name="enabled_in_live" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_live" length="" collation="A" null="false" />
+        </index>
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comShippingMethodByCountry" extends="comShippingMethod" inherit="single" />
+    <object class="comShippingMethodByWeight" extends="comShippingMethod" inherit="single" />
+
+
+
+    <!-- Statuses for orders/order items -->
+
+    <object class="comStatus" table="commerce_status" extends="comSimpleObject" inherit="single">
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="color" dbtype="varchar" precision="10" phptype="string" null="false" default="#DDDDDD" />
+        <field key="state" dbtype="varchar" precision="190" phptype="string" null="false" default="new" />
+        <field key="sortorder" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <aggregate alias="Changes" class="comStatusChange" local="id" foreign="source" cardinality="many" owner="local" />
+
+        <index alias="state" name="state" primary="false" unique="false" type="BTREE">
+            <column key="state" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comStatusChange" table="commerce_status_change" extends="comSimpleObject" inherit="single">
+        <field key="source" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="target" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="sortorder" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+
+        <aggregate alias="Source" class="comStatus" local="source" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Target" class="comStatus" local="target" foreign="id" cardinality="one" owner="foreign" />
+        <composite alias="Actions" class="comStatusChangeAction" local="id" foreign="status_change" cardinality="many" owner="local" />
+
+        <index alias="source" name="source" primary="false" unique="false" type="BTREE">
+            <column key="source" length="" collation="A" null="false" />
+        </index>
+        <index alias="target" name="target" primary="false" unique="false" type="BTREE">
+            <column key="target" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+
+    <object class="comStatusChangeAction" table="commerce_status_change_action" extends="comSimpleObject" inherit="single">
+        <field key="status_change" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+        <field key="sortorder" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+
+        <aggregate alias="StatusChange" class="comStatusChange" local="status_change" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="status_change" name="status_change" primary="false" unique="false" type="BTREE">
+            <column key="status_change" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comStatusChangeActionEmail" extends="comStatusChangeAction" />
+    <object class="comStatusChangeActionEvent" extends="comStatusChangeAction" />
+    <object class="comStatusChangeActionInvoice" extends="comStatusChangeAction" />
+    <object class="comStatusChangeActionCaptureTransactions" extends="comStatusChangeAction" />
+    <object class="comStatusChangeActionWebhook" extends="comStatusChangeAction" />
+
+    <!--
+        comTaxGroup is a group of comTaxRules. comTaxGroup is assigned to a product and available from
+        comProduct->getTaxGroup().
+
+        Tax rules are in the form of "if {condition} then use {tax rate provider} with {options}" where:
+        - {condition} is anything that evaluates to true or false. "always", "if address.field is", "if address.field is not" etc
+        - {tax rate provider} is a reference to class that will be used to determine the actual tax rate (percentage),
+          which includes TaxJar, EU VAT, and manual. The {options} are passed into the rate provider and can influence
+          what the actual rate is.
+
+        A call to comTaxGroup->determine(comOrder $order, comAddress $address = null) should be used to return a comTaxRate
+        instance that should be applied to the order.
+    -->
+    <object class="comTaxGroup" table="commerce_tax_group" extends="comSimpleObject" inherit="single">
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="true" default="" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+
+        <index alias="name" name="name" primary="false" unique="false" type="BTREE">
+            <column key="name" length="" collation="A" null="false" />
+        </index>
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comTaxRule" table="commerce_tax_rule" extends="comSimpleObject" inherit="single">
+        <field key="group" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="priority" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="conditions" dbtype="text" phptype="array" null="true" default="" />
+        <field key="rate_provider" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="rate_provider_options" dbtype="text" phptype="array" null="true" default="" />
+
+        <index alias="group" name="group" primary="false" unique="false" type="BTREE">
+            <column key="group" length="" collation="A" null="false" />
+        </index>
+        <index alias="priority" name="priority" primary="false" unique="false" type="BTREE">
+            <column key="priority" length="" collation="A" null="false" />
+        </index>
+        <index alias="rate_provider" name="rate_provider" primary="false" unique="false" type="BTREE">
+            <column key="rate_provider" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <!-- comTaxRate is for a single, defined tax rate -->
+    <object class="comTaxRate" table="commerce_tax_rate" extends="comSimpleObject" inherit="single">
+        <field key="key" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="rate_provider" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+
+        <index alias="key" name="key" primary="false" unique="false" type="BTREE">
+            <column key="key" length="" collation="A" null="false" />
+        </index>
+        <index alias="rate_provider" name="rate_provider" primary="false" unique="false" type="BTREE">
+            <column key="rate_provider" length="" collation="A" null="false" />
+        </index>
+        <index alias="percentage" name="percentage" primary="false" unique="false" type="BTREE">
+            <column key="percentage" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comOrderItemTax" table="commerce_order_item_tax_rate" extends="comSimpleObject" inherit="single">
+        <field key="item" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="tax_rate" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="taxed_amount" formatter="financial" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="tax_amount" formatter="financial" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="is_inclusive" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <aggregate alias="OrderItem" class="comOrderItem" local="item" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="TaxRate" class="comTaxRate" local="tax_rate" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="item" name="item" primary="false" unique="false" type="BTREE">
+            <column key="item" length="" collation="A" null="false" />
+        </index>
+        <index alias="tax_rate" name="tax_rate" primary="false" unique="false" type="BTREE">
+            <column key="tax_rate" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <!-- OrderItemAdjustments apply discounts on the order item level -->
+    <object class="comOrderItemAdjustment" table="commerce_order_item_adjustment" extends="comSimpleObject" inherit="single">
+        <field key="item" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="key" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="name" dbtype="varchar" precision="190" phptype="string" null="false" default="(missing name)" />
+        <field key="description" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+        <field key="sortorder" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="show_on_order" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="price_change" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="price_change_per_quantity" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="price_change_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="total_change" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+
+        <aggregate alias="OrderItem" class="comOrderItem" local="item" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="item" name="item" primary="false" unique="false" type="BTREE">
+            <column key="item" length="" collation="A" null="false" />
+        </index>
+        <index alias="key" name="key" primary="false" unique="false" type="BTREE">
+            <column key="key" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+        <index alias="show_on_order" name="show_on_order" primary="false" unique="false" type="BTREE">
+            <column key="show_on_order" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comOrderItemShippingAdjustment" extends="comOrderItemAdjustment" />
+    <object class="comOrderItemDiscountAdjustment" extends="comOrderItemAdjustment" />
+    <object class="comOrderItemExtraAdjustment" extends="comOrderItemAdjustment" />
+
+    <!-- OrderLog entries provide a history of changes to the order -->
+    <object class="comOrderLog" table="commerce_order_log" extends="comSimpleObject">
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="created_on" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="action_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="public" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="message" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="ActionBy" class="modUser" local="action_by" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="action_by" name="action_by" primary="false" unique="false" type="BTREE">
+            <column key="action_by" length="" collation="A" null="false" />
+        </index>
+        <index alias="public" name="public" primary="false" unique="false" type="BTREE">
+            <column key="public" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <!-- The Order Address is created for each order, and can be billing, shipping etc. -->
+    <object class="comOrderAddress" table="commerce_order_address" extends="comSimpleObject" inherit="single">
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="type" dbtype="varchar" precision="190" phptype="string" null="false" default="billing" />
+        <field key="user_address" dbtype="int" precision="10" phptype="integer" null="true" default="0" />
+
+        <field key="fullname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="firstname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="lastname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="company" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address1" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address2" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address3" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="zip" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="city" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="state" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="country" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="phone" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="mobile" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="email" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="notes" dbtype="text" phptype="string" null="true" default="" />
+
+        <!-- Deprecated, do not use -->
+        <field key="address" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <index alias="address" name="address" primary="false" unique="false" type="BTREE">
+            <column key="address" length="" collation="A" null="false" />
+        </index>
+        <aggregate alias="Address" class="comAddress" local="address" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="type" name="type" primary="false" unique="false" type="BTREE">
+            <column key="type" length="" collation="A" null="false" />
+        </index>
+        <index alias="user_address" name="user_address" primary="false" unique="false" type="BTREE">
+            <column key="user_address" length="" collation="A" null="false" />
+        </index>
+        <index alias="fullname" name="fullname" primary="false" unique="false" type="BTREE">
+            <column key="fullname" length="" collation="A" null="false" />
+        </index>
+        <index alias="zip" name="zip" primary="false" unique="false" type="BTREE">
+            <column key="zip" length="" collation="A" null="false" />
+        </index>
+        <index alias="city" name="city" primary="false" unique="false" type="BTREE">
+            <column key="city" length="" collation="A" null="false" />
+        </index>
+        <index alias="state" name="state" primary="false" unique="false" type="BTREE">
+            <column key="state" length="" collation="A" null="false" />
+        </index>
+        <index alias="country" name="country" primary="false" unique="false" type="BTREE">
+            <column key="country" length="" collation="A" null="false" />
+        </index>
+        <index alias="email" name="email" primary="false" unique="false" type="BTREE">
+            <column key="email" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comAddress" table="commerce_address" extends="comSimpleObject" inherit="single">
+        <field key="user" dbtype="int" precision="10" phptype="int" null="true" default="0" />
+        <field key="type" dbtype="varchar" precision="190" phptype="string" null="false" default="billing" />
+        <field key="last_used" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <field key="fullname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="firstname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="lastname" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="company" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address1" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address2" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="address3" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="zip" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="city" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="state" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="country" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="phone" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="mobile" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="email" dbtype="varchar" precision="190" phptype="string" null="true" default="" />
+        <field key="notes" dbtype="text" phptype="string" null="true" default="" />
+
+        <!-- Deprecated, do not rely on this -->
+        <field key="remember" dbtype="tinyint" precision="1" phptype="bool" null="true" default="0" />
+        <index alias="remember" name="remember" primary="false" unique="false" type="BTREE">
+            <column key="remember" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="User" class="modUser" local="user" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="user" name="user" primary="false" unique="false" type="BTREE">
+            <column key="user" length="" collation="A" null="false" />
+        </index>
+        <index alias="type" name="type" primary="false" unique="false" type="BTREE">
+            <column key="type" length="" collation="A" null="false" />
+        </index>
+        <index alias="last_used" name="last_used" primary="false" unique="false" type="BTREE">
+            <column key="last_used" length="" collation="A" null="false" />
+        </index>
+        <index alias="fullname" name="fullname" primary="false" unique="false" type="BTREE">
+            <column key="fullname" length="" collation="A" null="false" />
+        </index>
+        <index alias="zip" name="zip" primary="false" unique="false" type="BTREE">
+            <column key="zip" length="" collation="A" null="false" />
+        </index>
+        <index alias="city" name="city" primary="false" unique="false" type="BTREE">
+            <column key="city" length="" collation="A" null="false" />
+        </index>
+        <index alias="state" name="state" primary="false" unique="false" type="BTREE">
+            <column key="state" length="" collation="A" null="false" />
+        </index>
+        <index alias="country" name="country" primary="false" unique="false" type="BTREE">
+            <column key="country" length="" collation="A" null="false" />
+        </index>
+        <index alias="email" name="email" primary="false" unique="false" type="BTREE">
+            <column key="email" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comOrderMessage" table="commerce_order_message" extends="comSimpleObject" inherit="single">
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="message_key" dbtype="varchar" precision="191" phptype="string" null="false" default="" />
+        <field key="content" dbtype="mediumtext" phptype="string" null="false" />
+        <field key="recipient" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="from" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="created_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="sent" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="sent_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="sent_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="message_key" name="message_key" primary="false" unique="false" type="BTREE">
+            <column key="message_key" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="sent" name="sent" primary="false" unique="false" type="BTREE">
+            <column key="sent" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comOrderEmailMessage" extends="comOrderMessage" />
+    <object class="comOrderTemplatedEmailMessage" extends="comOrderEmailMessage" />
+    <object class="comOrderInternalMessage" extends="comOrderMessage" />
+
+
+    <object class="comTransaction" table="commerce_transaction" extends="comSimpleObject" >
+        <field key="test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="order" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="status" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="method" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="is_manual_transaction" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="reference" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="currency" dbtype="varchar" precision="3" phptype="string" null="false" default="" />
+        <field key="amount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="amount_authorized" formatter="financial" dbtype="int" precision="20" phptype="integer" null="true" default="0" />
+        <field key="amount_authorized_expires" formatter="datetime" dbtype="int" precision="20" phptype="int" null="true" default="0" />
+        <field key="amount_chargeable" formatter="financial" dbtype="int" precision="20" phptype="integer" null="true" default="0" />
+        <field key="amount_charged" formatter="financial" dbtype="int" precision="20" phptype="integer" null="true" default="0" />
+        <field key="fee" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <field key="created_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="updated_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="completed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <aggregate alias="Order" class="comOrder" local="order" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="Method" class="comPaymentMethod" local="method" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="CreatedBy" class="modUser" local="created_by" foreign="id" cardinality="one" owner="foreign" />
+        <composite alias="Logs" class="comTransactionLog" local="id" foreign="transaction" cardinality="many" owner="local" />
+
+        <index alias="currency" name="currency" primary="false" unique="false" type="BTREE">
+            <column key="currency" length="" collation="A" null="false" />
+        </index>
+        <index alias="test" name="test" primary="false" unique="false" type="BTREE">
+            <column key="test" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="status" name="status" primary="false" unique="false" type="BTREE">
+            <column key="status" length="" collation="A" null="false" />
+        </index>
+        <index alias="method" name="method" primary="false" unique="false" type="BTREE">
+            <column key="method" length="" collation="A" null="false" />
+        </index>
+        <index alias="reference" name="reference" primary="false" unique="false" type="BTREE">
+            <column key="reference" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="updated_on" name="updated_on" primary="false" unique="false" type="BTREE">
+            <column key="updated_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="completed_on" name="completed_on" primary="false" unique="false" type="BTREE">
+            <column key="completed_on" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comTransactionLog" table="commerce_transaction_log" extends="comSimpleObject">
+        <field key="transaction" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="message" dbtype="varchar" precision="1024" phptype="string" null="false" default="" />
+        <field key="source" dbtype="varchar" precision="100" phptype="string" null="false" default="" />
+
+        <aggregate alias="Transaction" class="comTransaction" local="transaction" foreign="id" cardinality="one" owner="foreign" />
+
+        <index alias="transaction" name="transaction" primary="false" unique="false" type="BTREE">
+            <column key="transaction" length="" collation="A" null="false" />
+        </index>
+        <index alias="created_on" name="created_on" primary="false" unique="false" type="BTREE">
+            <column key="created_on" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comPaymentMethod" table="commerce_payment_method" extends="comSimpleObject">
+        <field key="enabled_in_test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="enabled_in_live" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="gateway" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="name" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="description" dbtype="varchar" precision="250" phptype="string" null="true" default="" />
+        <field key="email_note" dbtype="text" phptype="string" null="true" default="" />
+        <field key="price" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="price_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="minimum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="minimum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="allowed_contexts" dbtype="text" phptype="string" null="true" default="" />
+        <field key="allowed_shipping_methods" dbtype="text" phptype="string" null="true" default="" />
+        <field key="sortorder" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <aggregate alias="Transactions" class="comTransaction" local="id" foreign="method" cardinality="many" owner="local" />
+
+        <index alias="enabled_in_test" name="enabled_in_test" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_test" length="" collation="A" null="false" />
+        </index>
+        <index alias="enabled_in_live" name="enabled_in_live" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_live" length="" collation="A" null="false" />
+        </index>
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+        <index alias="gateway" name="gateway" primary="false" unique="false" type="BTREE">
+            <column key="gateway" length="" collation="A" null="false" />
+        </index>
+        <index alias="sortorder" name="sortorder" primary="false" unique="false" type="BTREE">
+            <column key="sortorder" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comSchedulerTask" table="commerce_scheduler_tasks" extends="comSimpleObject">
+        <field key="at" formatter="datetime" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="repeatable" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="callback" dbtype="text" phptype="string" null="true" />
+        <field key="data" dbtype="text" phptype="array" null="true" />
+        <field key="status" dbtype="tinyint" precision="1" phptype="integer" null="false" default="0" />
+        <field key="error" dbtype="text" phptype="string" null="true" />
+
+        <index alias="at" name="at" primary="false" unique="false" type="BTREE">
+            <column key="at" length="" collation="A" null="false" />
+        </index>
+        <index alias="repeatable" name="repeatable" primary="false" unique="false" type="BTREE">
+            <column key="repeatable" length="" collation="A" null="false" />
+        </index>
+        <index alias="status" name="status" primary="false" unique="false" type="BTREE">
+            <column key="status" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comI18n" table="commerce_i18n" extends="comSimpleObject">
+        <field key="principal" dbtype="varchar" precision="191" phptype="string" null="false" default="" />
+        <field key="principal_id" dbtype="int" precision="10" phptype="integer" attributes="unsigned" null="false" default="0" />
+        <field key="field" dbtype="varchar" precision="191" phptype="string" null="false" default="" />
+        <field key="lang" dbtype="varchar" precision="12" phptype="string" null="false" default="" />
+        <field key="value" dbtype="varchar" precision="2048" phptype="string" null="false" default="" />
+
+        <index alias="principal" name="principal" primary="false" unique="false" type="BTREE">
+            <column key="principal" length="" collation="A" null="false" />
+        </index>
+        <index alias="principal_id" name="principal_id" primary="false" unique="false" type="BTREE">
+            <column key="principal_id" length="" collation="A" null="false" />
+        </index>
+        <index alias="field" name="field" primary="false" unique="false" type="BTREE">
+            <column key="field" length="" collation="A" null="false" />
+        </index>
+        <index alias="lang" name="lang" primary="false" unique="false" type="BTREE">
+            <column key="lang" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+    <object class="comModule" table="commerce_module" extends="comSimpleObject" >
+        <field key="enabled_in_test" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="enabled_in_live" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="name" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="author" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="class_name" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="class_path" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+        <field key="error" dbtype="varchar" precision="250" phptype="string" null="false" default="" />
+
+        <index alias="enabled_in_test" name="enabled_in_test" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_test" length="" collation="A" null="false" />
+        </index>
+        <index alias="enabled_in_live" name="enabled_in_live" primary="false" unique="false" type="BTREE">
+            <column key="enabled_in_live" length="" collation="A" null="false" />
+        </index>
+        <index alias="class_name" name="class_name" primary="false" unique="false" type="BTREE">
+            <column key="class_name" length="" collation="A" null="false" />
+        </index>
+    </object>
+
+
+    <!--
+            Schemas belong to modules
+            -->
+    <object class="comCoupon" table="commerce_coupon" extends="comSimpleObject" inherit="single">
+        <field key="code" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <field key="max_uses" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+        <field key="discount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="discount_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="minimum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="minimum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="products" dbtype="text" phptype="string" null="true" default="" />
+
+        <field key="available_from" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="available_until" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="last_used" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="created_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+        <index alias="code" name="code" primary="false" unique="false" type="BTREE">
+            <column key="code" length="" collation="A" null="false" />
+        </index>
+        <index alias="available_from" name="available_from" primary="false" unique="false" type="BTREE">
+            <column key="available_from" length="" collation="A" null="false" />
+        </index>
+        <index alias="available_until" name="available_until" primary="false" unique="false" type="BTREE">
+            <column key="available_until" length="" collation="A" null="false" />
+        </index>
+    </object>
+    <object class="comCouponUsage" table="commerce_coupon_usage" extends="comSimpleObject" inherit="single">
+        <field key="coupon" dbtype="int" precision="10" phptype="int" null="false" default="1" />
+        <field key="order" dbtype="int" precision="10" phptype="int" null="false" default="1" />
+        <field key="user" dbtype="int" precision="10" phptype="int" null="false" default="1" />
+        <field key="discount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="used_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+
+        <index alias="coupon" name="coupon" primary="false" unique="false" type="BTREE">
+            <column key="coupon" length="" collation="A" null="false" />
+        </index>
+        <index alias="used_on" name="used_on" primary="false" unique="false" type="BTREE">
+            <column key="used_on" length="" collation="A" null="false" />
+        </index>
+        <index alias="order" name="order" primary="false" unique="false" type="BTREE">
+            <column key="order" length="" collation="A" null="false" />
+        </index>
+        <index alias="user" name="user" primary="false" unique="false" type="BTREE">
+            <column key="user" length="" collation="A" null="false" />
+        </index>
+        <aggregate alias="Coupon" class="comCoupon" local="coupon" foreign="id" cardinality="one" owner="foreign" />
+        <aggregate alias="User" class="modUser" local="user" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comDiscount" table="commerce_discount" extends="comSimpleObject" inherit="single">
+        <field key="target" dbtype="int" precision="10" phptype="int" null="false" default="1" />
+        <field key="note" dbtype="varchar" precision="190" phptype="string" null="false" default="" />
+        <!--<field key="max_uses" dbtype="int" precision="10" phptype="int" null="false" default="1" />-->
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1" />
+        <!--<field key="discount" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />-->
+        <field key="discount_percentage" formatter="percentage" dbtype="decimal" precision="20,4" phptype="float" null="false" default="0" />
+        <field key="minimum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_total" formatter="financial" dbtype="int" precision="20" phptype="integer" null="false" default="0" />
+        <field key="minimum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="maximum_order_items" dbtype="int" precision="10" phptype="integer" null="false" default="0" />
+        <field key="products" dbtype="text" phptype="string" null="true" default="" />
+
+        <field key="available_from" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="available_until" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="last_used" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="created_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="created_by" dbtype="int" precision="10" phptype="int" null="false" default="0" />
+
+        <field key="removed" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+        <field key="removed_on" formatter="datetime" dbtype="int" precision="20" phptype="int" null="false" default="0" />
+        <field key="removed_by" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0" />
+
+        <index alias="target" name="target" primary="false" unique="false" type="BTREE">
+            <column key="target" length="" collation="A" null="false" />
+        </index>
+        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
+            <column key="active" length="" collation="A" null="false" />
+        </index>
+        <index alias="removed" name="removed" primary="false" unique="false" type="BTREE">
+            <column key="removed" length="" collation="A" null="false" />
+        </index>
+        <index alias="available_from" name="available_from" primary="false" unique="false" type="BTREE">
+            <column key="available_from" length="" collation="A" null="false" />
+        </index>
+        <index alias="available_until" name="available_until" primary="false" unique="false" type="BTREE">
+            <column key="available_until" length="" collation="A" null="false" />
+        </index>
+
+        <aggregate alias="User" class="modUser" local="user" foreign="id" cardinality="one" owner="foreign" />
+    </object>
+    <object class="comFreeProductDiscount" extends="comDiscount" inherit="single" />
+    <object class="comUserDiscount" extends="comDiscount" inherit="single" />
+    <object class="comUserGroupDiscount" extends="comDiscount" inherit="single" />
+</model>
+

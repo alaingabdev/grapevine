@@ -1,0 +1,114 @@
+<h3>{{ lex('commerce.transaction') }} #{{ transaction.id }}: {{ lex('commerce.transaction_status.' ~ transaction.status) }}</h3>
+<div class="ui grid">
+    <div class="eight wide column">
+        <table class="ui basic definition table commerce-transaction-table">
+            <tr>
+                <td>{{ lex('commerce.id') }}</td>
+                <td>#{{ transaction.id }}</td>
+            </tr>
+            <tr>
+                <td>{{ lex('commerce.order') }}</td>
+                <td><a href="{{ admin_url('order', { order: transaction.order }) }}" class="commerce-ajax-modal">#{{ transaction.order }}</a></td>
+            </tr>
+            {% if transaction.test %}
+                <tr>
+                    <td>{{ lex('commerce.mode') }}</td>
+                    <td>{{ lex('commerce.test_mode') }}</td>
+                </tr>
+            {% endif %}
+            <tr>
+                <td>{{ lex('commerce.status') }}</td>
+                <td>{{ lex('commerce.transaction_status.' ~ transaction.status) }}</td>
+            </tr>
+            <tr>
+                <td>{{ lex('commerce.payment_method') }}</td>
+                <td>
+                    {% if transaction.method %}
+                        <a href="{{ admin_url('configuration/payment_methods/update', { id: transaction.method }) }}" class="commerce-ajax-modal">{{ method.name }}</a>
+                    {% elseif transaction.is_manual_transaction %}
+                        {{ lex('commerce.manual_transaction') }}
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="eight wide column">
+        <table class="ui basic definition table commerce-transaction-table">
+            <tr>
+                <td>{{ lex('commerce.amount') }}</td>
+                <td>{{ transaction.amount_formatted }}</td>
+            </tr>
+            <tr>
+                <td>{{ lex('commerce.fee') }}</td>
+                <td>{{ transaction.fee_formatted }}</td>
+            </tr>
+            <tr>
+                <td>{{ lex('commerce.created_on') }}</td>
+                <td>{{ transaction.created_on_formatted }}</td>
+            </tr>
+            {% if transaction.completed_on > 0 %}
+            <tr>
+                <td>{{ lex('commerce.completed_on') }}</td>
+                <td>{{ transaction.completed_on_formatted }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+                <td>{{ lex('commerce.currency') }}</td>
+                <td>{{ transaction.currency }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<h3>{{ lex('commerce.transaction_gateway_information') }} ({{ method.name }})</h3>
+<table class="ui basic definition table commerce-transaction-table">
+    <tr>
+        <td>{{ lex('commerce.reference') }}</td>
+        <td>{{ transaction.reference }}</td>
+    </tr>
+    {% for propertyKey, propertyValue in transaction.properties %}
+        {#{% if propertyValue|length > 0 %}#}
+            <tr>
+                <td>{{ lex('commerce.' ~ propertyKey) }}</td>
+                <td>
+                    {% if propertyValue is same as(true) %}
+                        {{ lex('yes') }}
+                    {% elseif propertyValue is same as(false) %}
+                        {{ lex('no') }}
+                    {% elseif propertyValue is iterable %}
+                        {% if propertyValue|length > 0 %}
+                            <table class="ui basic definition table">
+                                <tbody>
+                                {% for subKey,subVal in propertyValue %}
+                                    {% if subVal is iterable %}
+                                        {% for subSubKey, subSubVal in subVal %}
+                                        <tr>
+                                            <td>{{ subKey }}.{{ subSubKey }}</td>
+                                            <td>{{ subSubVal }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td>{{ subKey }}</td>
+                                        <td>{{ subVal }}</td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    {% else %}
+                        {{ propertyValue }}
+                    {% endif %}
+                </td>
+            </tr>
+        {#{% endif %}#}
+    {% endfor %}
+</table>
+
+<br>
+<div id="commerce-modal-actions" class="ui very basic vertical clearing segment">
+    <button class="ui button commerce-modal-close" type="button" aria-label="{{ lex('commerce.close') }}">
+        {{ lex('commerce.close') }}
+    </button>
+</div>

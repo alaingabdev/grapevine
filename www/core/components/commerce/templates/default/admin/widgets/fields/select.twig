@@ -1,0 +1,15 @@
+<div class="horizontal field">
+    <label for="{{ field.key }}-{{ field.name }}">{{ field.label }}</label>
+    <select id="{{ field.key }}-{{ field.name }}" class="ui dropdown enhanced-dropdown {{ field.inputClass }}" name="{{ field.name }}"
+    {% for event, name in field.events %}
+        data-on{{ event }}="{{ name }}"
+    {% endfor %}
+    >
+        {% for opt in field.options %}
+            <option value="{{ opt.value }}" {% if opt.value == field.value %}selected="selected"{% endif %}>{{ opt.label }}</option>
+        {% endfor %}
+    </select>
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

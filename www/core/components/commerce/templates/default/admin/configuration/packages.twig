@@ -1,0 +1,26 @@
+<h3 class="ui header">{{ heading }}</h3>
+<p>{{ introduction }}</p>
+
+<div class="ui relaxed divided list">
+    {% for package in packages %}
+        <div class="item c-configuration-check">
+            <div class="content">
+                <div class="header">
+                    {% if package.link %}
+                        <a href="{{ package.link }}" target="_blank" rel="noopener noreferer">{{ package.name}}</a>
+                    {% else %}
+                        {{ package.name}}
+                    {% endif %}
+
+                    <span class="commerce-muted">
+                        &middot;
+                        <span title="Released on {{ package.time }}">{{ package.version }}</span>
+                        &middot;
+                        {{ package.license }}
+                    </span>
+                </div>
+                <div class="description">{{ package.description }}</div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

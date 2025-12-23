@@ -1,0 +1,123 @@
+[[$meta_header]]
+
+[[$header]]
+
+
+<section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+  <div class="container">
+	<div class="d-sm-flex text-center">
+	  <div class="align-self-center">
+		<h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+	  </div>
+
+	  <div class="align-self-center ml-auto">          
+	   [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+	  </div>
+	</div>
+  </div>
+</section>
+
+
+[[!FormIt? &amp;hooks=`spam,email,redirect` &amp;emailTpl=`MyEmailChunk` &amp;emailSubject=`New Contact Email` &amp;emailTo=`alain.gabelle@gmail.com` &amp;redirectTo=`16` &amp;validate=`nospam:blank, first_name:required, last_name:required, email:email:required, text:required:stripTags ]]
+
+<section class="container g-py-100">
+
+<div class="row justify-content-center">
+<div class="col-md-8">
+<h2 class="h2 g-color-black g-font-weight-700 mb-1">[[*longtitle]]</h2>
+<p class="g-font-size-18 g-mb-25">[[*description]] [[contactListItems]]</p>
+
+
+[[!+fi.validation_error_message:notempty=`<p>[[!+fi.validation_error_message]]</p>`]]
+
+<form class="form" action="[[~[[*id]]]]" method="post"><input name="nospam" type="hidden" value="" />
+<div class="row">
+<div class="col-md-6 form-group g-mb-20"><label class="g-color-gray-dark-v2 g-font-size-13">First name</label> <span class="error">[[!+fi.error.name]]</span> <input id="first_name" class="form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--focus rounded-3 g-py-13 g-px-15" name="first_name" type="text" value="[[!+fi.first_name]]" placeholder="John" /></div>
+<div class="col-md-6 form-group g-mb-20"><label class="g-color-gray-dark-v2 g-font-size-13">Last name</label> <input id="last_name" class="form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--focus rounded-3 g-py-13 g-px-15" name="last_name" type="text" value="[[!+fi.last_name]]" placeholder="Doe" /></div>
+</div>
+<div class="g-mb-20"><label class="g-color-gray-dark-v2 g-font-size-13">Your email</label> <span class="error">[[!+fi.error.email]]</span> <input id="email" class="form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--focus rounded-3 g-py-13 g-px-15" name="email" type="email" value="[[!+fi.email]]" placeholder="johndoe@gmail.com" /></div>
+<div class="g-mb-20"><label class="g-color-gray-dark-v2 g-font-size-13">Phone number</label> <input id="phone" class="form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--focus rounded-3 g-py-13 g-px-15" name="phone" type="tel" value="[[!+fi.phone]]" placeholder="+ (01) 222 33 44" /></div>
+
+<div class="g-mb-40"><label class="g-color-gray-dark-v2 g-font-size-13">Your message</label> <textarea id="text" class="form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--focus g-resize-none rounded-3 g-py-13 g-px-15" name="text" rows="12" placeholder="Hi there, I would like to ...">[[!+fi.text]]</textarea></div>
+<div class="text-left"><button class="btn u-btn-primary g-font-weight-600 g-font-size-13 text-uppercase rounded-3 g-py-12 g-px-35" type="submit">Send</button></div>
+
+</form>
+
+
+[[*ContactImage:notempty=`<div class="g-pt-30 "><img src="[[pthumb? &input=`[[*ContactImage]]` &options=`w=800`]]" class="img-fluid" /></div>`]]
+
+</div>
+<div class="col-md-4">
+[[!contactLocations]]
+
+</div>
+</div>
+</section>
+
+[[*content-]]
+
+[[footer_dynamic]]
+[[$footer]]
+
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+<!-- JS Global Compulsory -->
+<script src="[[!modxMinify?&group=`globalJS`]]"></script>
+<!-- JS Implementing Plugins -->
+<script src="[[!modxMinify?&group=`pluginJS`]]"></script>
+<!-- JS Unify -->
+<script src="[[!modxMinify?&group=`unifyJS`]]"></script> 
+<!-- JS Master Slider -->
+<script src="assets/templates/vendor/master-slider/source/assets/js/masterslider.min.js"></script>
+<!-- JS Customization -->
+<script src="assets/templates/js/custom.js"></script>
+
+  <!-- JS Plugins Init. -->
+  <script>
+
+
+   function initMap() {
+        $.HSCore.components.HSGMap.init('.js-g-map');
+      }
+      
+    $(document).on('ready', function () {
+
+        // initialization of tabs
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+
+        // initialization of go to
+        $.HSCore.components.HSGoTo.init('.js-go-to');
+
+
+      });
+
+      $(window).on('load', function () {
+        // initialization of header
+        $.HSCore.components.HSHeader.init($('#js-header'));
+        $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+        // initialization of HSMegaMenu component
+        $('.js-mega-menu').HSMegaMenu({
+          event: 'hover',
+          pageContainer: $('.container'),
+          breakpoint: 991
+        });
+      });
+
+      $(window).on('resize', function () {
+        setTimeout(function () {
+          $.HSCore.components.HSTabs.init('[role="tablist"]');
+        }, 200);
+      });
+
+
+
+</script>
+
+
+[[$footer_analytics]]
+
+</body>
+
+</html>

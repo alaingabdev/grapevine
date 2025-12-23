@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{{ lex('commerce.invoice') }} {{ invoice.reference }}</title>
+
+    <style type="text/css">
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.3em;
+        }
+        header {
+            padding-bottom: 5px;
+        }
+        header h1 {
+            color: #fff;
+            text-align: right;
+        }
+        header p, header p a {
+            color: #fff;
+        }
+        header p a:hover {
+            color: #ccc;
+        }
+        .page-width {
+            max-width: 190mm !important;
+            margin: 0 auto;
+        }
+        .noPadding {
+            padding: 0 !important;
+        }
+        .invoice-items td {
+            vertical-align: top;
+        }
+        table.layout {
+            border: none;
+            width: 100%;
+        }
+        table.table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.table td, table.table th {
+            text-align: left;
+            padding: 0.5em;
+        }
+        table.table td.align-right, table.table th.align-right {
+            text-align: right;
+        }
+        table.table thead {
+            background-color: #eee;
+        }
+        table.table tbody {
+
+        }
+        table.table tfoot th {
+            border-top: 1px solid #ccc;
+        }
+        table.cells-align-right td, table.cells-align-right th {
+            text-align: right;
+        }
+
+        span.icon {
+            display: inline-block;
+            vertical-align: middle;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-width">
+    <!-- Logo (aligned right) -->
+    <p style="text-align: right">
+        <a href="{{ site_url }}">
+            {% if logo_url != '' %}<img src="{{ logo_url }}" style="width: 33%" />{% else %}{{ site_name }}{% endif %}
+        </a>
+    </p>
+
+    <h1>{{ lex('commerce.invoice') }} {{ invoice.reference }}</h1>
+
+    <!-- Client + Invoice Details -->
+    <table class="layout">
+
+        <tr>
+            <td style="width: 67%; vertical-align: top;">
+                <p style="margin: 0;">
+                    {{ data.billing_address|format_address }}
+
+                    {% if data.billing_address.properties.vat_registration %}<br>{{ lex('commerce.vat') }}: {{ data.billing_address.properties.vat_registration }}{% endif %}
+                </p>
+            </td>
+            <td style="width: 33%; vertical-align: top; text-align: right;">
+                {{ merchant_address|raw }}
+                <table class="layout cells-align-right">
+                    <tr>
+                        <th>{{ lex('commerce.order') }}</th>
+                        <th>{{ data.order.reference }}</th>
+                    </tr>
+                    <tr>
+                        <th>{{ lex('commerce.order_date') }}</th>
+                        <td>{{ data.order.received_on|date('Y-m-d') }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ lex('commerce.invoice_date') }}</th>
+                        <td>{{ invoice.created_on|date('Y-m-d') }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ lex('commerce.total') }}</th>
+                        <td>{{ data.order.total_formatted }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ lex('commerce.status') }}</th>
+                        <td>{{ data.status.name }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <h2>{{ lex('commerce.items') }}</h2>
+    <table class="table">
+        <thead>
+        <tr>
+            <th></th>
+            <th>{{ lex('commerce.product') }}</th>
+            <th class="align-right">{{ lex('commerce.ex_tax') }}</th>
+            <th class="align-right">{{ lex('commerce.tax') }}</th>
+            <th class="align-right">{{ lex('commerce.total') }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for item in data.items %}
+            <tr>
+                <td>
+                    {{ item.quantity }}
+                </td>
+                <td>
+                    {{ item.name }}
+                    {% if item.description %}
+                        <br>
+                        <small>{{ item.description }}</small>
+                    {% endif %}
+
+                    {% set adjustments = item.adjustments|filter(v => v.type == 'extra') %}
+                    {% if adjustments|length > 0 %}
+                        {% for adjustment in adjustments %}
+                            <br>
+                            {{ adjustment.name }}
+                            ({{ adjustment.total_change_formatted }})
+                        {% endfor %}
+                    {% endif %}
+                </td>
+                <td class="align-right">{{ item.total_ex_tax_formatted }}</td>
+                <td class="align-right">{{ item.tax_formatted }}</td>
+                <td class="align-right">{{ item.total_formatted }}</td>
+            </tr>
+        {% endfor %}
+        {% for shipment in data.shipments %}
+            <tr>
+                <td></td>
+                <td>
+                    {{ shipment.method.name }}
+                </td>
+                <td class="align-right">{{ shipment.fee_ex_tax_formatted }}</td>
+                <td class="align-right">{{ shipment.tax_amount_formatted }}</td>
+                <td class="align-right">{{ shipment.fee_incl_tax_formatted }}</td>
+            </tr>
+        {% endfor %}
+        {% for transaction in data.transactions %}
+            {% if transaction.status >= 5 and transaction.fee != 0 %}
+                <tr>
+                    <td></td>
+                    <td>
+                        {{ transaction.method.name }}
+                    </td>
+                    <td colspan="3" class="align-right">{{ transaction.fee_formatted }}</td>
+                </tr>
+            {% endif %}
+        {% endfor %}
+
+        </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="2" class="align-right">{{ lex('commerce.subtotal') }}</th>
+            <th class="align-right">{{ data.order.total_ex_tax_formatted }}</th>
+            <th class="align-right">{{ data.order.tax_formatted }}</th>
+            <th class="align-right">{{ data.order.total_formatted }}</th>
+        </tr>
+        {% for tax in data.taxes %}
+            <tr>
+                <td colspan="2" class="align-right">{{ tax.name }}</td>
+                <td class="align-right">{{ tax.percentage_formatted }}</td>
+                <td class="align-right">{{ tax.total_tax_amount_formatted }}</td>
+                <td></td>
+            </tr>
+        {% endfor %}
+        {#<tr>#}
+            {#<th colspan="2" class="align-right">{{ lex('commerce.total_tax') }}</th>#}
+            {#<th></th>#}
+            {#<th class="align-right">{{ data.order.tax_formatted }}</th>#}
+        {#</tr>#}
+        {#<tr>#}
+            {#<th colspan="2" class="align-right">{{ lex('commerce.total') }}</th>#}
+            {#<th></th>#}
+            {#<th class="align-right">{{ data.order.total_formatted }}</th>#}
+        {#</tr>#}
+        </tfoot>
+    </table>
+
+    <br><br>
+
+    <h2>{{ lex('commerce.payments') }}</h2>
+    <table class="table">
+        <thead>
+        <tr>
+            <th>{{ lex('commerce.method') }}</th>
+            <th>{{ lex('commerce.amount') }}</th>
+            <th>{{ lex('commerce.initiated') }}</th>
+            <th>{{ lex('commerce.status') }}</th>
+            {#<th>{{ lex('commerce.state_completed') }}</th>#}
+            <th>{{ lex('commerce.reference') }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for transaction in data.transactions %}
+            <tr>
+                <td>
+                    {% if transaction.method.name %}
+                        {{ transaction.method.name }}
+                    {% else %}
+                        <em>{{ lex('commerce.method_not_available') }}</em>
+                    {% endif %}
+                </td>
+                <td>{{ transaction.amount_formatted }}</td>
+                <td>{{ transaction.created_on|date('Y-m-d H:i') }}</td>
+                <td>
+                    {% if transaction.status == 4 %}{# processing #}
+                        {{ lex('commerce.transaction_status.4') }}
+                    {% elseif transaction.status == 5 %}{# Completed#}
+                        {{ lex('commerce.completed_on') }} {{ transaction.completed_on|date('Y-m-d H:i') }}
+                    {% endif %}
+                </td>
+                <td>{{ transaction.reference }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p style="text-align: justify;">
+        {{ footer_text|raw }}
+    </p>
+</div>
+
+</body>
+</html>

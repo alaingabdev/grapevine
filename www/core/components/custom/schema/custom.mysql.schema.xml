@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model package="custom" baseClass="xPDOObject" platform="mysql" defaultEngine="InnoDB" version="1.1">
+	<object class="Assets" table="assets" extends="xPDOSimpleObject">
+		<field key="topDirID" dbtype="int" precision="6" phptype="integer" null="false" index="index" />
+		<field key="subDirID" dbtype="int" precision="6" phptype="integer" null="false" index="index" />
+		<field key="subSubDirID" dbtype="int" precision="6" phptype="integer" null="false" index="index" />
+		<field key="asset_name" dbtype="varchar" precision="150" phptype="string" null="false" />
+		<field key="asset_file" dbtype="varchar" precision="150" phptype="string" null="false" />
+		<field key="asset_image" dbtype="int" precision="1" phptype="integer" null="false" />
+		<field key="asset_url" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="asset_type" dbtype="varchar" precision="10" phptype="string" null="false" />
+		<field key="asset_size" dbtype="int" precision="16" phptype="integer" null="false" />
+		<field key="asset_date" dbtype="int" precision="16" phptype="integer" null="false" />
+		<field key="asset_active" dbtype="int" precision="1" phptype="integer" null="false" />
+
+		<index alias="topDirID" name="topDirID" primary="false" unique="false" type="BTREE" >
+			<column key="topDirID" length="" collation="A" null="false" />
+		</index>
+		<index alias="subDirID" name="subDirID" primary="false" unique="false" type="BTREE" >
+			<column key="subDirID" length="" collation="A" null="false" />
+		</index>
+		<index alias="subSubDirID" name="subSubDirID" primary="false" unique="false" type="BTREE" >
+			<column key="subSubDirID" length="" collation="A" null="false" />
+		</index>
+	</object>
+	<object class="EmailThrottle" table="email_throttle" extends="xPDOObject">
+		<field key="emailID" dbtype="int" precision="7" phptype="integer" null="false" index="pk"  generated="native" />
+		<field key="email" dbtype="varchar" precision="100" phptype="string" null="false" />
+		<field key="from" dbtype="varchar" precision="100" phptype="string" null="false" />
+		<field key="from_name" dbtype="varchar" precision="100" phptype="string" null="false" />
+		<field key="email_type" dbtype="char" precision="5" phptype="string" null="false" />
+		<field key="subject" dbtype="varchar" precision="100" phptype="string" null="false" />
+		<field key="message" dbtype="text" phptype="string" null="false" />
+		<field key="message_text_only" dbtype="text" phptype="string" null="false" />
+		<field key="email_time" dbtype="int" precision="16" phptype="integer" null="false" />
+		<field key="file_attach" dbtype="varchar" precision="120" phptype="string" null="true" />
+
+		<index alias="PRIMARY" name="PRIMARY" primary="true" unique="true" type="BTREE" >
+			<column key="emailID" length="" collation="A" null="false" />
+		</index>
+	</object>
+	<object class="Extuser" table="extuser" extends="xPDOObject">
+		<field key="extendedID" dbtype="int" precision="10" phptype="integer" null="false" index="pk"  generated="native" />
+		<field key="internalKey" dbtype="int" precision="10" phptype="integer" null="false" index="index" />
+		<field key="forumUserID" dbtype="int" precision="10" phptype="integer" null="false" />
+		<field key="user_type" dbtype="char" precision="1" phptype="string" null="false" />
+		<field key="hasShippingInfos" dbtype="int" precision="1" phptype="integer" null="false" />
+		<field key="hasOrdered" dbtype="int" precision="1" phptype="integer" null="false" />
+		<field key="password" dbtype="varchar" precision="50" phptype="string" null="false" />
+		<field key="email" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="phone" dbtype="varchar" precision="50" phptype="string" null="false" />
+		<field key="cell" dbtype="varchar" precision="25" phptype="string" null="false" />
+		<field key="firstname" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="lastname" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="company" dbtype="varchar" precision="80" phptype="string" null="false" />
+		<field key="address" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="address2" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="city" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="state" dbtype="varchar" precision="50" phptype="string" null="false" />
+		<field key="state_code" dbtype="varchar" precision="10" phptype="string" null="false" />
+		<field key="zip" dbtype="varchar" precision="20" phptype="string" null="false" />
+		<field key="country_code" dbtype="varchar" precision="10" phptype="string" null="false" />
+		<field key="country" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="firstname_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="lastname_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="address_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="address2_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="city_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="state_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="state_s_code" dbtype="varchar" precision="10" phptype="string" null="false" />
+		<field key="zip_s" dbtype="varchar" precision="50" phptype="string" null="false" />
+		<field key="country_s_code" dbtype="varchar" precision="10" phptype="string" null="false" />
+		<field key="country_s" dbtype="varchar" precision="120" phptype="string" null="false" />
+		<field key="profile_image" dbtype="varchar" precision="120" phptype="string" null="false" />
+
+		<index alias="extendedID" name="extendedID" primary="false" unique="true" type="BTREE" >
+			<column key="extendedID" length="" collation="A" null="false" />
+		</index>
+		<index alias="internalKey" name="internalKey" primary="false" unique="false" type="BTREE" >
+			<column key="internalKey" length="" collation="A" null="false" />
+		</index>
+	</object>
+</model>

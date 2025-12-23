@@ -1,0 +1,109 @@
+<li class="c-status-change">
+    <div class="c-status-change__header">
+        <a href="{{ admin_url("configuration/statuses/change/overview", {"id": id}) }}" class="commerce-ajax-fullpage c-status-change__name">
+            {{ name }}
+        </a>
+        <nobr style="color: #6a6a6a;">(#{{ id }})</nobr>
+
+
+        <span class="right">
+            <i class="icon-angle-double-right icon" style="color: #6a6a6a;"></i>
+{#            <i class="icon tag"></i>#}
+
+            <span class="ui tiny basic label" style="{{ target_style }}">
+                {{ target_name }}
+                (#{{ target_id }})
+            </span>
+
+        </span>
+    </div>
+
+    <ol class="c-status-change-actions">
+        {% for action in actions %}
+            <li>
+                <a href="{{ admin_url("configuration/statuses/change/actions/update", {id: action.id}) }}" class="commerce-ajax-modal c-status-change-action__name {% if not action.active %}text-muted{% endif %}">
+                    {{ action.name }}
+                </a>
+                {% if not action.active %}
+                    <i class="icon ban" title="{{ lex('commerce.inactive') }}"></i>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+
+    {% if is_paid_default %}
+        <p class="c-status-change__default">
+            <i class="cart icon" title="{{ lex('commerce.status_change_is_paid_default') }}"></i>
+            {{ lex('commerce.status_change_is_paid_default') }}
+        </p>
+    {% elseif set_paid_change %}
+        <p class="c-status-change__setdefault">
+            <a href="{{ set_paid_change }}" class="ui tiny button commerce-ajax-modal">{{ lex('commerce.set_paid_change') }}</a>
+        </p>
+    {% endif %}
+</li>
+
+{#
+<table class="table">
+    <tbody>
+    <tr>
+        <td colspan="2">
+            <a href="{{ admin_url("configuration/statuses/change/overview", {"id": id}) }}" class="commerce-ajax-fullpage" style="font-weight: bold">
+                {{ name }}
+            </a>
+        </td>
+        <td>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            {% if is_paid_default %}
+                <b>
+                    <br>
+                    {{ lex('commerce.status_change_is_paid_default') }}
+                </b>
+            {% elseif set_paid_change %}
+                <br>
+                <a href="{{ set_paid_change }}" class="ui tiny button commerce-ajax-modal">{{ lex('commerce.set_paid_change') }}</a>
+            {% endif %}
+        </td>
+        <td colspan="2">
+            {% for action in actions %}
+                {{ action.name }}
+                {% if not loop.last %}<br>{% endif %}
+            {% endfor %}
+        </td>
+        <td>
+
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+{#<tr>
+    <td>
+        <nobr style="color: #6a6a6a;">(#{{ id }})</nobr>
+        {% if is_paid_default %}
+            <b>
+                <br>
+                {{ lex('commerce.status_change_is_paid_default') }}
+            </b>
+        {% elseif set_paid_change %}
+            <br>
+            <a href="{{ set_paid_change }}" class="ui tiny button commerce-ajax-modal">{{ lex('commerce.set_paid_change') }}</a>
+        {% endif %}
+    </td>
+    <td>
+        {% for action in actions %}
+            {{ action.name }}
+            {% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+    </td>
+    <td>
+        <i class="double angle right icon" style="flsoat: none;"></i>
+    </td>
+    <td>
+        {{ target_name }}
+    </td>
+</tr>
+#}

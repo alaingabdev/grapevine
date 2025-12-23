@@ -1,0 +1,37 @@
+<table class="ui basic definition table">
+    <tbody>
+    <tr>
+        <td>{{ lex('commerce.scheduled_tasks.id') }}</td>
+        <td>{{ task.id }}</td>
+    </tr>
+    <tr>
+        <td>{{ lex('commerce.scheduled_tasks.task') }}</td>
+        <td>{{ callback }}</td>
+    </tr>
+    <tr>
+        <td>{{ lex('commerce.scheduled_tasks.when') }}</td>
+        <td>{{ task.at_formatted }}</td>
+    </tr>
+    <tr>
+        <td>{{ lex('commerce.scheduled_tasks.type') }}</td>
+        <td>{% if task.repeatable %}{{ lex('commerce.scheduled_tasks.repeatable') }}{% else %}{{ lex('commerce.scheduled_tasks.single_run') }}{% endif %}</td>
+    </tr>
+
+    {% if task.data|length > 0 %}
+        <tr>
+            <td>{{ lex('commerce.scheduled_tasks.data') }}</td>
+            <td>
+                <ul class="">
+                    {% for key, val in task.data %}
+                        <li><code>{{ key }} = {{ val }}</code></li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+    {% endif %}
+    </tbody>
+</table>
+
+<div class="ui message negative">
+    {{ task.error|nl2br }}
+</div>

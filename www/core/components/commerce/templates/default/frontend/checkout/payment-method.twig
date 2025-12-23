@@ -1,0 +1,54 @@
+<div class="c-checkout c-checkout-step c-checkout-payment-method">
+    <h2>{{ lex('commerce.checkout_payment_header') }}</h2>
+
+    {% include 'frontend/response-messages.twig' %}
+
+    <p>{{ lex('commerce.checkout_payment_summary', {'total': order.total_formatted}) }}</p>
+
+    <form method="POST" action="{{ current_url }}" class="c-choose-payment-form" id="c-choose-payment-form">
+        <input type="hidden" name="choose_payment_method" value="0">
+
+        {% for method in payment_methods %}
+        <div class="c-method-wrapper c-payment-method-wrapper">
+            <input  type="radio"
+                    name="choose_payment_method"
+                    class="c-method-radio c-payment-method-radio"
+                    id="payment-method-{{ method.id }}"
+                    value="{{ method.id }}"
+                    {% if loop.first %}checked="checked"{% endif %}
+            >
+            <div class="c-method-section c-payment-method-section">
+                <label for="payment-method-{{ method.id }}" tabindex="0">
+                    {{ method.name }}
+                    {% if method.price != 0 %}
+                        - {{ method.price_formatted }} ({{ lex('commerce.total') }}: {{ method.total_formatted }})
+                    {% endif %}
+                </label>
+
+                {% if method.description|length > 0 %}
+                    <p class="c-method-description c-payment-method-description">{{ method.description }}</p>
+                {% endif %}
+
+                {% if method.gateway_form|length > 0 %}
+                    <div class="c-method-gateway-form c-payment-method-gateway-form">
+                        {% autoescape false %}
+                            {{ method.gateway_form }}
+                        {% endautoescape %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+            <div class="c-cart-error">
+                {{ lex('commerce.checkout_payment_nomethodsavailable') }}
+            </div>
+        {% endfor %}
+
+        {% include 'frontend/checkout/partial/modules/accept-terms.twig' with {step: 'payment'} %}
+        <button type="submit" class="c-button c-primary-button">{{ lex('commerce.checkout_payment_confirm') }}</button>
+    </form>
+</div>
+<div class="c-checkout-summary">
+    {% include 'frontend/checkout/partial/summary.twig' %}
+</div>
+

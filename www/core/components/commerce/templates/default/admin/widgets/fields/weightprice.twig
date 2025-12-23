@@ -1,0 +1,42 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %}">
+    <label for="{{ field.key }}-{{ field.name }}-date">{{ field.label }}</label>
+    {% set idx = 0 %}
+    {% for item in field.getValueAsArray() %}
+        <div class="three fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-weight_from-{{ idx }}">{{ lex('commerce.weight_from') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-weight_from-{{ idx }}" name="{{ field.name }}[{{ idx }}][from]" type="text" value="{{ item.from }}">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-weight_until-{{ idx }}">{{ lex('commerce.weight_until') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-weight_until-{{ idx }}" name="{{ field.name }}[{{ idx }}][until]" type="text" value="{{ item.until }}">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-price-{{ idx }}">{{ lex('commerce.price_cents') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-price-{{ idx }}" class="commerce-field-currency" name="{{ field.name }}[{{ idx }}][price]" type="number" value="{{ item.price }}">
+            </div>
+        </div>
+        {% set idx = idx + 1 %}
+    {% endfor %}
+
+    {% for i in 1..5 %}
+        <div class="two fields">
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-weight_from-{{ idx + i }}">{{ lex('commerce.weight_from') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-weight_from-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][from]" type="text">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-weight_until-{{ idx + i }}">{{ lex('commerce.weight_until') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-weight_until-{{ idx + i }}" name="{{ field.name }}[{{ idx + i }}][until]" type="text">
+            </div>
+            <div class="field">
+                <label for="{{ field.key }}-{{ field.name }}-price-{{ idx + i }}">{{ lex('commerce.price_cents') }}</label>
+                <input id="{{ field.key }}-{{ field.name }}-price-{{ idx + i }}" class="commerce-field-currency" name="{{ field.name }}[{{ idx + i }}][price]" type="number">
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

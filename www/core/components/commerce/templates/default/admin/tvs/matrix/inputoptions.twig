@@ -1,0 +1,59 @@
+<div class="x-form-item">
+    <label for="inopt_row_attribute" class="x-form-item-label">{{ lex("commerce.matrix.row_attribute") }}</label>
+    <div class="x-form-element">
+        <input type="text" name="inopt_row_attribute" id="inopt_row_attribute" value="{{ params["row_attribute"]|default("Color") }}" class="x-form-text x-form-field">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.row_attribute.desc") }}</p>
+</div>
+
+{#
+<div class="x-form-item">
+    <label for="inopt_max_rows" class="x-form-item-label">{{ lex("commerce.matrix.max_rows") }}</label>
+    <div class="x-form-element">
+        <input type="number" name="inopt_max_rows" id="inopt_max_rows" value="{{ params["max_rows"]|default("0") }}" class="x-form-text x-form-field">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.max_rows.desc") }}</p>
+</div>
+#}
+
+<div class="x-form-item">
+    <label for="inopt_column_attribute" class="x-form-item-label">{{ lex("commerce.matrix.column_attribute") }}</label>
+    <div class="x-form-element">
+        <input type="text" name="inopt_column_attribute" id="inopt_column_attribute" value="{{ params["column_attribute"]|default("Size") }}" class="x-form-text x-form-field">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.column_attribute.desc") }}</p>
+</div>
+
+{#
+<div class="x-form-item">
+    <label for="inopt_max_columns" class="x-form-item-label">{{ lex("commerce.matrix.max_columns") }}</label>
+    <div class="x-form-element">
+        <input type="number" name="inopt_max_columns" id="inopt_max_columns" value="{{ params["max_columns"]|default("0") }}" class="x-form-text x-form-field">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.max_columns.desc") }}</p>
+</div>
+#}
+
+<div class="x-form-item">
+    <label for="inopt_sku_template" class="x-form-item-label">{{ lex("commerce.matrix.sku_template") }}</label>
+    <div class="x-form-element">
+        <input type="text" name="inopt_sku_template" id="inopt_sku_template" value="{{ params["sku_template"]|default("{{ column.sku }}-{{ row.sku }}") }}" class="x-form-text x-form-field" style="width: 75%">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.sku_template_desc") }}</p>
+</div>
+
+<div class="x-form-item">
+    <label for="inopt_name_template" class="x-form-item-label">{{ lex("commerce.matrix.name_template") }}</label>
+    <div class="x-form-element">
+        <input type="text" name="inopt_name_template" id="inopt_name_template" value="{{ params["name_template"]|default("{{ column.name }} {{ row.name }}") }}" class="x-form-text x-form-field" style="width: 75%">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.name_template_desc") }}</p>
+</div>
+
+<div class="x-form-item">
+    <label for="inopt_description_template" class="x-form-item-label">{{ lex("commerce.matrix.description_template") }}</label>
+    <div class="x-form-element">
+        <input type="text" name="inopt_description_template" id="inopt_description_template" value="{{ params["description_template"]|default("{{ column.description }} {{ row.description }}") }}" class="x-form-text x-form-field" style="width: 75%">
+    </div>
+    <p class="desc-under">{{ lex("commerce.matrix.description_template_desc") }}</p>
+</div>

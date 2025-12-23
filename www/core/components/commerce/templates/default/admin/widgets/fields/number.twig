@@ -1,0 +1,7 @@
+<div class="horizontal field">
+    <label for="{{ field.key }}-{{ field.name }}">{{ field.label }}</label>
+    <input id="{{ field.key }}-{{ field.name }}" name="{{ field.name }}" class="{{ field.inputClass }}" type="number" step="any" value="{{ field.value }}">
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

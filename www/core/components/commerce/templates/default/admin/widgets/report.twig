@@ -1,0 +1,85 @@
+<div class="ui grid">
+    <div class="ui twelve wide column">
+        <h3>{{ title }}</h3>
+        <p>{{ description }}</p>
+
+        <form class="ui form" targset="_blank" method="post" action="{{ action }}">
+            <input type="hidden" name="_widget" value="{{ key }}">
+            <input type="hidden" name="_handleSubmit" value="1">
+
+            {% for field in fields %}
+                {% autoescape false %}
+                    {{ field.HTML() }}
+                {% endautoescape %}
+            {% endfor %}
+
+            <div class="horizontal inline fields">
+                <label>{{ lex('commerce.report_format') }}</label>
+                <div class="inline fields">
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="csv" id="{{ key }}-format-csv" checked>
+                            <label for="{{ key }}-format-csv">{{ lex('commerce.report_format.csv') }}</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="xlsx" id="{{ key }}-format-xlsx">
+                            <label for="{{ key }}-format-xlsx">{{ lex('commerce.report_format.xlsx') }}</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="xls" id="{{ key }}-format-xls">
+                            <label for="{{ key }}-format-xls">{{ lex('commerce.report_format.xls') }}</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="xml" id="{{ key }}-format-xml">
+                            <label for="{{ key }}-format-xml">{{ lex('commerce.report_format.xml') }}</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="json" id="{{ key }}-format-json">
+                            <label for="{{ key }}-format-json">{{ lex('commerce.report_format.json') }}</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="format" value="html" id="{{ key }}-format-html">
+                            <label for="{{ key }}-format-html">{{ lex('commerce.report_format.html') }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui buttons">
+                <input type="submit" class="ui primary button" value="{{ lex('commerce.download_report') }}">
+
+                {% if charts|length > 0 %}
+                    <div class="or"></div>
+                    {% for chart in charts %}
+                        <button type="submit" class="ui button" name="view_chart" value="{{ chart.key }}">
+                            <i class="icon {{ chart.icon }}"></i>
+                            {{ chart.title }}
+                        </button>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% if generated_chart %}
+    <div class="ui grid">
+        <div class="ui sixteen wide column">
+            {% autoescape false %}
+                {{ generated_chart }}
+            {% endautoescape %}
+        </div>
+    </div>
+{% endif %}
+<div class="ui divider">
+
+</div>

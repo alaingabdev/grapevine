@@ -1,0 +1,29 @@
+<?php
+
+$_lang['commerce.permission.base'] = 'Toegang tot het Commerce dashboard';
+$_lang['commerce.permission.config'] = 'Toegang tot het configuratie deel van Commerce';
+$_lang['commerce.permission.config_statuses'] = 'Toegang om de status workflow, waaronder statuswijzigingen en acties, te beheren';
+$_lang['commerce.permission.config_payment_methods'] = 'Toevoegen, bewerken en verwijderen van betaalmethoden';
+$_lang['commerce.permission.config_delivery_types'] = 'Toevoegen, bewerken en verwijderen van verzendtypes';
+$_lang['commerce.permission.config_shipping_methods'] = 'Toevoegen, bewerken en verwijderen van verzendmethoden';
+$_lang['commerce.permission.config_currencies'] = 'Toevoegen, bewerken en verwijderen van valutas en bijbehorende formattering';
+$_lang['commerce.permission.config_tax_groups'] = 'Toevoegen, bewerken en verwijderen van belastinggroepen en bijbehorende regels';
+$_lang['commerce.permission.config_modules'] = 'Aan/uitzetten en configureren van modules';
+$_lang['commerce.permission.customers'] = 'Toegang tot het klanten tabblad in het dashboard (met Customers module ingeschakeld)';
+$_lang['commerce.permission.discounts'] = 'Inzien en beheren van kortingen';
+$_lang['commerce.permission.discounts_coupons'] = 'Inzien en beheren van coupon codes (met Coupons module ingeschakeld)';
+$_lang['commerce.permission.discounts_user'] = 'Bekijken en beheren van gebruiker kortingen (met Gebruiker & Gebruikersgroep kortingen module ingeschakeld)';
+$_lang['commerce.permission.discounts_usergroup'] = 'Bekijken en beheren van gebruikersgroep kortingen (met Gebruiker & Gebruikersgroep kortingen module ingeschakeld)';
+$_lang['commerce.permission.invoice'] = 'Staat het toe om facturen te downloaden.';
+$_lang['commerce.permission.order'] = 'Toegang tot gedetailleerde bestellinggegevens, inclusief de bestelde producten en addressen';
+$_lang['commerce.permission.orders'] = 'Toegang tot het overzicht van bestellingen met klantinformatie';
+$_lang['commerce.permission.order_change_items'] = 'Staat het toe om de bestelde producten op een order te bewerken';
+$_lang['commerce.permission.order_change_status'] = 'Toegang om statuswijzigingen op een bestelling uit te voeren';
+$_lang['commerce.permission.order_change_address'] = 'Staat het toe om addressen op een bestelling toe te voegen of te wijzigen';
+$_lang['commerce.permission.order_transactions'] = 'Toegang tot transactie informatie, wat mogelijk persoonlijke informatie bevat afhankelijk van de betaalmethoden';
+$_lang['commerce.permission.order_messages'] = 'Toegang tot bestelling berichten, die mogelijk gedetailleerde klant informatie bevatten';
+$_lang['commerce.permission.order_messages_send'] = 'Staat het toe om nieuwe berichten aan een bestelling toe te voegen en naar de klant (of derden) te versturen';
+$_lang['commerce.permission.order_log'] = 'Toegang tot het logboek bij bestellingen';
+$_lang['commerce.permission.order_manual_create'] = 'Allows creating orders manually in the dashboard.';
+$_lang['commerce.permission.products'] = 'Toegang om producten te zien, toe te voegen, te bewerken, en te verwijden in het dashboard en via template variabelen';
+$_lang['commerce.permission.reports'] = 'Toegang to rapportages en exports, die mogelijk persoonlijke klantgegevens bevatten';

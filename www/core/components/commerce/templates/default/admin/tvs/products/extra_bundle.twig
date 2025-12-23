@@ -1,0 +1,7 @@
+<p>{{ lex('commerce.productstv.is_bundle_product') }}</p>
+
+<ul>
+{% for product in products %}
+    <li>{{ product.quantity }}x <a class="commerce-productstv-edit-product commerce-ajax-modal" href="{{ admin_url('product/update', { id: product.id }) }}">{{ product.name }}</a> (<code>{{ product.sku }}</code>)</li>
+{% endfor %}
+</ul>

@@ -1,0 +1,12 @@
+<div class="horizontal field">
+    <input type="hidden" name="{{ field.name }}[]" value="">
+    <label for="{{ field.key }}-{{ field.name }}">{{ field.label }}</label>
+    <select id="{{ field.key }}-{{ field.name }}" class="ui dropdown multiselect enhanced-dropdown {{ field.inputClass }}" name="{{ field.name }}[]" multiple size="6">
+        {% for opt in field.options %}
+            <option value="{{ opt.value }}" {% if opt.value in field.value|split(',') %}selected="selected"{% endif %}>{{ opt.label }}</option>
+        {% endfor %}
+    </select>
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+</div>

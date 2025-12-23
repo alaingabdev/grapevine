@@ -1,0 +1,17 @@
+<span class="product-price__container {% if regular %}product-price__discounted{% endif %}" itemscope itemtype="https://schema.org/Offer">
+    <meta itemprop="priceCurrency" content="{{ currency.alpha_code }}" />
+
+    {% if valid_until %}
+        <meta itemprop="priceValidUntil" content="{{ valid_until|date('Y-m-d') }}" />
+    {% endif %}
+
+    {% if regular %}
+        <del class="product-price__old">
+            {{- regular.formatted -}}
+        </del>
+    {% endif %}
+
+    <span class="product-price" itemprop="price" content="{{ (integer / 100)|number_format(2, '.' , '') }}">
+        {{- formatted -}}
+    </span>
+</span>

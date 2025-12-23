@@ -1,0 +1,67 @@
+[[$meta_header]]
+
+[[$header]]
+[[!loggedUserCheck]]
+   <section class="g-bg-gray-light-v5 g-pt-120 g-pb-30 ">
+      <div class="container">
+        <div class="d-sm-flex text-center">
+          <div class="align-self-center">
+            <h2 class="h3 g-font-weight-300 w-100 g-mb-10 g-mb-0--md">[[*pagetitle]]</h2>
+          </div>
+
+          <div class="align-self-center ml-auto">          
+           [[!Breadcrumb? &homeCrumbDescription=`Home` &showHomeCrumb=`0` &containerTpl=`crumbsContainer` &linkCrumbTpl=`crumbsLinks` &currentCrumbTpl=`crumbsCurrent` &crumbSeparator=``]]
+          </div>
+        </div>
+      </div>
+    </section>
+
+[[!commerce.get_product? &product=`[[*products]]` &toPlaceholders=`product_info`]]
+<h1>[[*longtitle:default=`[[*pagetitle]]`]]</h1>
+<h4>SKU: <code>[[!+product_info.sku]]</code> | Price: [[!+product_info.price_formatted]]</h4>
+[[*content]]
+
+<form method="post" action="[[~[[++commerce.cart_resource]]]]" class="add-to-cart">
+    <input type="hidden" name="add_to_cart" value="1">
+    <input type="hidden" name="link" value="[[*id]]">
+    
+    <div class="product-variation">
+        <label for="choose-variation">Product</label>
+        <select id="choose-variation" name="product">
+            [[!commerce.get_products? 
+                &products=`[[*products]]`
+                &tpl=`product_as_select`
+            ]]
+        </select>
+    </div>
+    <div class="product-quantity">
+        <label for="add-quantity">Quantity</label>
+        <input type="number" id="add-quantity" name="quantity" value="1">
+    </div>
+    
+    <input type="submit" class="cta-button" value="Add to Cart">
+</form>
+################
+<form method="post" action="[[~[[++commerce.cart_resource]]]]">
+  <input type="hidden" name="add_to_cart" value="1">
+  <input type="hidden" name="product" value="5">
+
+  <label for="add-quantity">Quantity:</label>
+  <input type="number" name="quantity" value="1">
+
+  <input type="submit" value="[[%commerce.add_to_cart? &namespace=`commerce` &topic=`frontend`]]">
+</form>
+
+[[$footer]]
+
+</main>
+<div class="u-outer-spaces-helper"></div>
+
+[[$javascript_files]]
+
+
+[[$footer_analytics]]
+
+</body>
+
+</html>

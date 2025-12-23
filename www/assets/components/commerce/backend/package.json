@@ -1,0 +1,33 @@
+{
+  "name": "commerce",
+  "version": "0.0.0",
+  "dependencies": {
+    "flag-icons": "^6.9.5",
+    "fomantic-ui": "^2.9.2",
+    "less": "^4.2.0"
+  },
+  "scripts": {
+    "clean": "rimraf dist/*",
+    "lint": "jshint js",
+    "build": "npm run build:js && npm run build:css && npm run build:flags",
+    "build:js": "babel js/commerce.js --out-file dist/commerce.js --presets=@babel/preset-env --source-maps && babel js/polyfills.js --out-file dist/polyfills.js --presets=@babel/preset-env --source-maps",
+    "build:css": "cd semantic && gulp build-css && cd ..",
+    "build:flags": "cp -r node_modules/flag-icons/ dist/flag-icons/",
+    "watch": "parallelshell \"npm run watch:css\" \"npm run watch:js\"",
+    "watch:js": "babel --watch js/commerce.js --out-file dist/commerce.js --presets=@babel/preset-env --source-maps",
+    "watch:css": "watch \"npm run build:css\" semantic/src"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.22.10",
+    "@babel/core": "^7.22.10",
+    "@babel/preset-env": "^7.22.10",
+    "gulp": "^4.0.2",
+    "gulp-css-wrap": "^0.1",
+    "gulp-print": "^5.0",
+    "inquirer": "^9.2.10",
+    "jshint": "^2.12",
+    "parallelshell": "^3.0",
+    "rimraf": "^5.0.1",
+    "watch": "^1.0"
+  }
+}

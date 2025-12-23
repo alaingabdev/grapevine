@@ -1,0 +1,53 @@
+<div class="horizontal field {% if field.hasErrors() %}error{% endif %}">
+    <label for="{{ field.inputClass }}-{{ field.name }}-date">{{ field.label }}</label>
+    <div class="inline fields">
+        <div class="field">
+            <input id="{{ field.inputClass }}-{{ field.name }}-date" name="{{ field.name }}[date]" placeholder="yyyy / mm / dd" type="text" value="{{ field.dateValue }}">
+        </div>
+        <div class="field">
+            <input id="{{ field.inputClass }}-{{ field.name }}-time" name="{{ field.name }}[time]" type="time" value="{{ field.timeValue }}">
+        </div>
+    </div>
+    {% if field.description %}<p class="help">{{ field.description|purify }}</p>{% endif %}
+
+    {% include "admin/widgets/fields/_errors.twig" %}
+    <script>
+        (function () {
+            const input = document.querySelector('#{{ field.inputClass }}-{{ field.name }}-date');
+            const datepicker = new TheDatepicker.Datepicker(input);
+            datepicker.options.setMinDate('-5 years');
+            datepicker.options.setMaxDate('+5 years');
+            datepicker.options.setInputFormat('Y-m-d');
+            datepicker.options.setShowDeselectButton(false);
+            datepicker.options.setDaysOutOfMonthVisible(true);
+            datepicker.options.setAnimateMonthChange(false);
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Monday, MODx.lang.monday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Tuesday, MODx.lang.tuesday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Wednesday, MODx.lang.wednesday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Thursday, MODx.lang.thursday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Friday, MODx.lang.friday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Saturday, MODx.lang.saturday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekTranslation(TheDatepicker.DayOfWeek.Sunday, MODx.lang.sunday.substring(0, 2));
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Monday, MODx.lang.monday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Tuesday, MODx.lang.tuesday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Wednesday, MODx.lang.wednesday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Thursday, MODx.lang.thursday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Friday, MODx.lang.friday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Saturday, MODx.lang.saturday);
+            datepicker.options.translator.setDayOfWeekFullTranslation(TheDatepicker.DayOfWeek.Sunday, MODx.lang.sunday);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.January, MODx.lang.january);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.February, MODx.lang.february);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.March, MODx.lang.march);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.April, MODx.lang.april);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.May, MODx.lang.may);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.June, MODx.lang.june);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.July, MODx.lang.july);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.August, MODx.lang.august);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.September, MODx.lang.september);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.October, MODx.lang.october);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.November, MODx.lang.november);
+            datepicker.options.translator.setMonthTranslation(TheDatepicker.Month.December, MODx.lang.december);
+            datepicker.render();
+        })();
+    </script>
+</div>

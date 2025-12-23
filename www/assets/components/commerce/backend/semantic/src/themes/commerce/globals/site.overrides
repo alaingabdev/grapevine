@@ -1,0 +1,593 @@
+/*******************************
+         Site Overrides
+*******************************/
+
+// Apply border box everywhere inside Commerce UI
+* {
+    box-sizing: border-box;
+}
+
+// Add hover and focus styling to regular links
+a:not(.button):not(.label):not(.item):not(.icon) {
+    &:hover,
+    &:active {
+        color: @lightPrimaryColor;
+    }
+    &:focus {
+        text-decoration: underline;
+    }
+}
+
+.commerce-header {
+    padding: .8em 0 .6em;
+}
+.commerce-header h2.ui.header {
+    font: normal 25px "Helvetica Neue", Helvetica, Arial, Tahoma, sans-serif !important;
+    color: #555555;
+}
+
+.commerce-page-loader {
+    display: none;
+}
+.commerce-page-loader.active {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.5);
+}
+.commerce-page-loader.active + .commerce-page-container {
+    pointer-events: none;
+}
+.commerce-page-loader-spinner {
+    font-size: 1.5em;
+    position: relative;
+    top: 15em;
+    text-align: center;
+}
+#commerce-page-content {
+
+}
+.commerce-section-loader {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.5);
+    padding-top: 10em;
+    text-align: center;
+    font-size: 1.5em;
+}
+#commerce-page-content.loading {
+    pointer-events: none;
+}
+#commerce-page-content.loading + .commerce-section-loader {
+    display: block;
+}
+
+.commerce-grid-toolbar-item-top {
+    input, select, .button {
+        height: 38px !important;
+    }
+    .ui.button, .ui.labeled.icon.button > .icon {
+        white-space: nowrap;
+        line-height: 1.2em;
+    }
+}
+
+.commerce-order-grid-meta h3 {
+    margin-bottom: 0 !important;
+}
+.commerce-order-grid-meta h3 span {
+    color: #999;
+    font-weight: normal;
+}
+.commerce-order-grid-meta-labels {
+    margin: 1rem 0 !important;
+}
+.commerce-order-grid-actions {
+    margin-top: 0 !important;
+    border-bottom: 1px solid rgba(34,36,38,.1) !important;
+    background: #f3f4f5 !important;
+}
+.commerce-order-grid-actions .ui.basic.buttons {
+    border: 0;
+    flex-wrap: wrap;
+}
+.commerce-order-grid-actions .ui.basic.buttons .button {
+    border-left: 1px solid transparent;
+}
+.commerce-order-grid-actions .ui.basic.button {
+    box-shadow: none !important;
+    border: 1px solid transparent !important;
+    border-radius: 3px !important;
+}
+.commerce-order-grid-actions .ui.basic.button:hover, .commerce-order-grid-actions .ui.basic.button:focus {
+    background: #fff !important;
+    box-shadow: none !important;
+    border-color: #4183c4 !important;
+}
+.commerce-order-grid-address, .commerce-order-address, .commerce-order-grid-meta-label, .commerce-order-grid-shipping {
+    color: @mutedTextColor;
+}
+.commerce-order-grid-address .is_expected {
+    font-style: italic;
+}
+.commerce-order-grid-address .organization, .commerce-order-grid-address .recipient,
+.commerce-order-address .organization, .commerce-order-address .recipient {
+    font-weight: 500;
+    color: @darkTextColor;
+}
+.commerce-order-grid-address .organization + br + .recipient,
+.commerce-order-address .organization + br + .recipient,
+.commerce-order-grid-address .recipient + br + .organization ,
+.commerce-order-address .recipient + br + .organization {
+    font-weight: normal;
+    color: @darkTextColor;
+}
+.commerce-order-grid-address .locality,
+.commerce-order-address .locality,
+.commerce-order-grid-shipping-method {
+    color: @darkTextColor;
+}
+.commerce-order-grid-statuschanges-label, .commerce-order-detail-statuschanges-label {
+    padding-left: 1.5rem;
+    padding-right: 0.5rem;
+    font-weight: bold;
+}
+.commerce-order-grid-meta-list .item {
+    font-size: 13px !important;
+}
+.commerce-order-grid-row {
+    font-size: 13px;
+}
+.commerce-order-grid-row > td {
+    padding: 0 !important;
+}
+
+.commerce-order-detail-header-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+.commerce-order-detail-header {
+    flex: 1;
+    white-space: nowrap; /* Make sure order number and status doesn't break */
+}
+.commerce-order-detail-header h3 {
+    padding-right: 3rem;
+    font-size: 1.5rem;
+}
+.commerce-order-detail-header-reference {
+    padding-right: 1rem;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+.commerce-order-detail-header-reference span {
+    color: #999;
+    font-weight: normal;
+}
+/* Flow multiple lines nicely */
+#commerce-section-order_title .commerce-section-body {
+    padding-top: 0;
+}
+.commerce-order-detail-actions > .buttons {
+    margin-bottom: 0.5rem !important;
+    margin-top: 0.5rem !important;
+    flex-wrap: wrap;
+}
+.commerce-order-detail-items {
+    list-style-type: none;
+    margin-left: 0;
+}
+.commerce-orderitem {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 1rem;
+}
+.commerce-orderitem:first-child {
+    border-top: 1px solid #ddd;
+}
+.commerce-orderitem__image {
+    width: 50px;
+    height: 50px;
+    margin-right: 0.5rem;
+    overflow: hidden;
+}
+.commerce-orderitem__name_container {
+    display: flex;
+}
+.commerce-orderitem__name {
+    flex: 1;
+    margin-top: 0;
+    word-break: normal;
+    margin-bottom: 0;
+}
+.commerce-orderitem__name h4 {
+    margin-bottom: 0;
+}
+.commerce-orderitem__sku {
+    color: @mutedTextColor;
+    font-size: 1rem;
+    font-family: monospace;
+    font-weight: normal;
+    margin-bottom: 0;
+}
+.commerce-orderitem__adj {
+    color: @mutedTextColor;
+    font-size: 1rem;
+    font-weight: normal;
+}
+.commerce-orderitem__detailrow td {
+    border-top: 0 !important;
+}
+.commerce-orderitem__detailvalue,
+.commerce-orderitem__detailtotal {
+    text-align: right !important;
+    white-space: nowrap;
+}
+.commerce-orderitem__summaryrow {
+    background: #eee;
+    color: #000;
+}
+.commerce-muted {
+    color: @mutedTextColor;
+}
+
+.commerce-expand-input {
+    position: absolute;
+    left: -9999px;
+}
+.commerce-ordershipment__name {
+    font-weight: bold;
+}
+
+.commerce-expand-input + label {
+    color: @mutedTextColor;
+    cursor: pointer;
+}
+.commerce-expand-input + label:hover {
+    color: @darkTextColor;
+}
+.commerce-expand-input + label .commerce-expand-icon::after {
+    content: '+';
+    width: 10px;
+    height: 10px;
+}
+.commerce-expand-input + label + .commerce-expand-details {
+    opacity: 0;
+    max-height: 0;
+    visibility: hidden;
+    transition: opacity .5s ease-out 0s, max-height 1s ease-out, visibility 0.5s ease-out, margin 1s ease-out;
+}
+.commerce-expand-input:checked + label .commerce-expand-icon::after {
+    content: '-';
+}
+.commerce-expand-input:checked + label + .commerce-expand-details {
+    max-height: 500px;
+    opacity: 1;
+    visibility: visible;
+    margin-top: .5rem;
+    margin-bottom: .5rem;
+}
+
+// various utilities
+.right.aligned, .left.aligned {
+    float: none;
+}
+.commerce-section-header {
+    margin-top: 1rem;
+}
+
+.commerce-credits {
+    display: flex;
+    align-items: center;
+}
+.commerce-credits__version {
+    margin: 0 0 0 auto;
+}
+.commerce-credits__logo {
+    margin-left: 1rem;
+    display: flex;
+    opacity: 0.6;
+    transition: opacity 0.5s;
+}
+.commerce-credits__logo:hover, .commerce-credits__logo:focus {
+    opacity: 1.0;
+}
+.commerce-credits__logo img {
+    height: 2.5rem;
+}
+
+a.item.sub-level-2 {
+    padding-left: 3em !important;
+}
+
+.c-status-change {
+    border-bottom: 1px solid #ccc;
+    padding: 0.5em 0;
+}
+.c-status-change:last-child {
+    border-bottom: none;
+}
+.c-status-change__name {
+    font-weight: bold;
+}
+.c-status-change-actions {
+    padding-left: 0.5em;
+    border-left: 1px solid #4183c4;
+    margin: 0.5em 0.1em 0.5em 0;
+}
+.c-status-change__default i {
+    color: #4183c4;
+}
+.c-status-change__setdefault a {
+    font-weight: normal !important;
+}
+.c-status-change-action__name {
+    color: inherit !important;
+}
+a.c-status-change-action__name:hover {
+    text-decoration: underline;
+}
+
+.c-dashboard {
+    display: flex;
+    justify-content: flex-end;
+}
+.c-dashboard-period__info {
+    min-width: 30rem;
+    padding: 0.6em;
+    background: #fff;
+    display: inline-block;
+    width: auto;
+    text-transform: none;
+    font-weight: normal;
+}
+.c-dashboard-period__selector {
+    min-width: 30rem;
+    padding: 0.6em;
+    border: 1px solid #37739e;
+    display: inline-block;
+    width: auto;
+    border-radius: 3px;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    appearance: none;
+
+    /* arrow icon position (1em from the right, 50% vertical) , then gradient position*/
+    background: #eee url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'),
+    linear-gradient(to bottom, #ffffff 0%, #e5e5e5 100%) no-repeat, repeat right .7em top 50%, 0 0;
+    /* icon size, then gradient */
+    background-size: .65em auto, 100%;
+}
+.c-dashboard-tp {
+    table-layout: fixed;
+}
+.c-dashboard-tp-col-image {
+    width: 82px;
+}
+.c-dashboard-tp-col-main {
+    width: 70%;
+}
+.c-dashboard-tp-col-detail {
+    width: 30%;
+}
+.c-dashboard-tp .image {
+    max-width: 100%;
+}
+.c-dashboard-tp .sku {
+    font-size: .8rem;
+}
+
+.ui.yellow.tag.label, .ui.green.tag.label {
+    color: #fff !important;
+}
+
+/************ Start Date Picker ************/
+@import (inline) '../../../../../bower_components/thedatepicker/dist/the-datepicker.css';
+
+.the-datepicker__main {
+    min-width:280px;
+    table.the-datepicker__calendar {
+        width:100%;
+    }
+
+    a.the-datepicker__button {
+        color: @primaryColor;
+        &:hover {
+            background-color: @whiteHover;
+        }
+    }
+
+    td.the-datepicker__day a.the-datepicker__button:hover .the-datepicker__day-content {
+        background-color: @whiteHover;
+    }
+
+    td.the-datepicker__day--highlighted a.the-datepicker__button .the-datepicker__day-content {
+        background-color: @whiteHover;;
+    }
+
+    td.the-datepicker__day--outside a.the-datepicker__button {
+        color: @primaryColor;
+        opacity: .4;
+    }
+
+    td.the-datepicker__day--selected a.the-datepicker__button .the-datepicker__day-content,
+    td.the-datepicker__day--selected.the-datepicker__day--highlighted a.the-datepicker__button .the-datepicker__day-content {
+        background-color: @primaryColor;
+    }
+
+    td.the-datepicker__day--selected a.the-datepicker__button:hover .the-datepicker__day-content,
+    td.the-datepicker__day--selected.the-datepicker__day--highlighted a.the-datepicker__button:hover .the-datepicker__day-content {
+        background-color: @primaryColor;
+    }
+}
+.the-datepicker__deselect-button {
+    color: @primaryColor;
+}
+/********* End Date Picker ***********/
+
+// Redactor toolbar (ignore Commerce link styling)
+// This may need to be implemented in Redactor due to the different themes...
+.redactor-toolbar-wrapper a {
+    color: inherit !important;
+    background-color: #fff;
+    &:hover {
+        background-color: #fbfbfb;
+    }
+}
+
+// Language switcher
+.c-translatable {
+    position: relative;
+
+    .c-translatable-field-container {
+        & > div:first-child {
+            border: 1px solid rgba(34,36,38,.15);
+        }
+        &.hidden {
+            display: none;
+        }
+        .animate {
+            animation: c-translatable-field-animation .5s 1;
+        }
+    }
+    @keyframes c-translatable-field-animation {
+        20% { border-color:#becde3; }
+        40% { border-color:#7fa5d5; }
+        60% { border-color:#1f7fc7; }
+        80% { border-color:#7fa5d5; }
+        100% { border-color:#becde3; }
+    }
+    .c-translatable-field {
+        padding-right: 100px !important;
+    }
+    .choices {
+        position: absolute;
+        right: 0;
+        top: 0;
+        padding: 0;
+        width: 100px;
+    }
+    .choices .choices__inner {
+        border: 0 !important;
+        background-color: rgba(0,0,0,0);
+        border-radius: 0 3px 3px 0;
+        line-height: 24px;
+        font-size: 13px;
+        text-align: right;
+        padding: 0 16px 0 0;
+    }
+    .choices__list--single .choices__item.choices__item--selectable {
+        margin: 8px 3px;
+        padding: 0 10px 0 6px;
+        height: 22px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .choices__item {
+        font-size: 13px !important;
+        width: 100%;
+    }
+    .choices__list--dropdown {
+        z-index: 200;
+    }
+}
+
+.c-invalid-translation {
+    background: white;
+    color: black;
+    border-radius: 3px;
+    padding: 6px 3px 3px 6px;
+    margin-right: 6px;
+}
+
+
+// Checkbox selections for batch actions
+.c-batch-checkbox.ui.checkbox {
+    padding-top:2px;
+}
+.c-batch-checkbox.ui.checkbox.checked label::before {
+    border:2px solid #999;
+}
+.c-batch-checkbox.ui.checkbox input:checked ~ label::before {
+    border:2px solid #3697cd !important;
+    background: #3697cd !important;
+}
+.c-batch-checkbox.ui.checkbox input:checked ~ label::after {
+    color:#fff !important;
+}
+.c-batch-checkbox.ui.checkbox.checked:hover label::before {
+    box-shadow:0 0 0 2px #3697cd;
+    border:2px solid #3697cd !important;
+}
+
+.c-batch-status-change-table {
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        thead th {
+            font-weight: bold;
+            border-bottom: 1px solid #efefef;
+            padding: 20px 16px 14px;
+        }
+        tr.odd {
+            background: #f9fafb;
+        }
+        td {
+            border-width: 0;
+            border-bottom: 1px solid #efefef;
+            padding: 20px 16px 14px;
+
+            // Radio buttons for status change selections
+            .c-batch-status-selection {
+                position: relative;
+                float: left;
+                cursor: pointer;
+                margin-bottom: 5px !important;
+                input {
+                    position: absolute;
+                    display:none;
+                }
+                input[type="radio"]:checked + label {
+                    background-color: @primaryColor !important;
+                    border-color: @black !important;
+                    color: @white !important;
+                }
+                label {
+                    cursor:pointer;
+                    white-space: nowrap;
+                }
+            }
+        }
+        .order-col {
+            span {
+                color: #999;
+                font-size: 0.9em;
+            }
+            .reference {
+                font-weight: bold;
+                color: @primaryColor;
+                font-size: 1.3em;
+            }
+        }
+        .icon-col {
+            width: 50px;
+            i {
+                color: #232323;
+                margin-bottom: 5px
+            }
+        }
+        .to-col {
+            min-width: 480px;
+        }
+    }
+}

@@ -1,0 +1,109 @@
+<table class="commerce-productmatrix" data-max-products="{{ tv_params.max_products|default("0") }}">
+    <thead class="commerce-productmatrix-row commerce-productmatrix-header">
+    <tr>
+        <th class="commerce-productmatrix-item commerce-productmatrix-header-item commerce-productmatrix-header-item-title">
+            <div class="title-for-columns">
+                {{ matrix.column_name }}
+            </div>
+            <div class="title-for-rows">
+                {{ matrix.row_name }}
+            </div>
+        </th>
+        {% for column in columns %}
+            <th class="commerce-productmatrix-item commerce-productmatrix-header-item {% if not column.active %}cpmi-inactive cpmi-inactive-column{% endif %}">
+                <div class="cpmi-header-inner">
+                    <div class="cpmi-header-info">
+                        <a class="cpmi-header-name cpmi-modal-link-with-refresh" href="{{ admin_url('matrix/column/update', {matrix: matrix.id, column: column.id}) }}">{{ column.name }}</a>
+                        <p class="cpmi-header-price">
+                            {% if column.pricing_regular != 0 %}
+                                {{ column.pricing_regular_formatted }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="cpmi-header-actions">
+                        <a href="{{ admin_url('matrix/column/delete', {column: column.id}) }}" class="cpmi-delete cpmi-delete-column cpmi-modal-link-with-refresh">
+                            <i class="icon icon-trash" aria-label="Delete column"></i>
+                        </a>
+                    </div>
+                </div>
+            </th>
+        {% else %}
+            <th class="commerce-productmatrix-item commerce-productmatrix-header-item">
+            </th>
+        {% endfor %}
+        <th class="commerce-productmatrix-item commerce-productmatrix-header-row-action commerce-productmatrix-add-column">
+            <a href="{{ admin_url('matrix/column/create', {matrix: matrix.id, sortorder: columns|length}) }}" class="cpmi-modal-link-with-refresh">
+                <i class="icon icon-plus" aria-label="Add column" title="Add column"></i>
+            </a>
+        </th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+        <tr class="commerce-productmatrix-row">
+            <th class="commerce-productmatrix-item commerce-productmatrix-header-item commerce-productmatrix-row-header-item {% if not row.active %}cpmi-inactive cpmi-inactive-row{% endif %}">
+
+                <div class="cpmi-header-inner">
+                    <div class="cpmi-header-info">
+                        <a class="cpmi-header-name cpmi-modal-link-with-refresh" href="{{ admin_url('matrix/row/update', {matrix: matrix.id, row: row.id}) }}">{{ row.name }}</a>
+                        <p class="cpmi-header-price">
+                            {% if row.pricing_regular != 0 %}
+                                {{ row.pricing_regular_formatted }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="cpmi-header-actions">
+                        <a href="{{ admin_url('matrix/row/delete', {row: row.id}) }}" class="cpmi-delete cpmi-delete-column cpmi-modal-link-with-refresh">
+                            <i class="icon icon-trash" aria-label="Delete row"></i>
+                        </a>
+                    </div>
+                </div>
+            </th>
+            {% for column in columns %}
+                {% set productId = map[row.id][column.id] %}
+                {% set product = products[productId] %}
+                <td class="commerce-productmatrix-item {% if not row.active or not column.active %}cpmi-inactive cpmi-inactive-cell{% endif %}" data-product="{{ productId }}">
+                    {% if products[productId] %}
+                        {% include "admin/tvs/matrix/item.twig" with { product: products[productId] } only %}
+                    {% else %}
+                        <div class="commerce-productmatrix-item-inner commerce-productmatrix-item-inner-not-found">
+                            Product #{{ productId }} not found
+                        </div>
+                    {% endif %}
+                </td>
+            {% else %}
+                <td class="commerce-productmatrix-item">
+                    {% include "admin/tvs/matrix/is_empty.twig" %}
+                </td>
+            {% endfor %}
+            <th class="commerce-productmatrix-item commerce-productmatrix-row-action">
+            </th>
+        </tr>
+    {% else %}
+        <tr class="commerce-productmatrix-row">
+            <th class="commerce-productmatrix-item commerce-productmatrix-header-item commerce-productmatrix-row-header-item">
+                &nbsp;
+            </th>
+            <td class="commerce-productmatrix-item">
+                {% include "admin/tvs/matrix/is_empty.twig" %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+    <tr>
+        <th class="commerce-productmatrix-item commerce-productmatrix-footer-item commerce-productmatrix-add-row">
+            <a href="{{ admin_url('matrix/row/create', {matrix: matrix.id, sortorder: rows|length}) }}" class="cpmi-modal-link-with-refresh">
+                <i class="icon icon-plus" aria-label="Add row"></i>
+            </a>
+        </th>
+        {% for column in columns %}
+            <th class="commerce-productmatrix-item commerce-productmatrix-column-action"></th>
+        {% else %}
+            <th class="commerce-productmatrix-item commerce-productmatrix-table-action"></th>
+        {% endfor %}
+        <th class="commerce-productmatrix-item commerce-productmatrix-table-action">
+        </th>
+    </tr>
+    </tfoot>
+</table>

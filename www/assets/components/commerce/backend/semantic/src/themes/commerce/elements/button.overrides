@@ -1,0 +1,10 @@
+/*******************************
+         Site Overrides
+*******************************/
+
+.ui.button {
+    &.primary {
+        color: @primaryTextColor !important;
+    }
+    word-break: break-word;
+}

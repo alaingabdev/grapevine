@@ -1,0 +1,11 @@
+/*******************************
+         Theme Overrides
+*******************************/
+
+.ui.segments {
+    // Apply bottom attached behaviour to segments too
+    &.bottom.attached.tab {
+        margin-top: 0;
+        border-top: 0;
+    }
+}

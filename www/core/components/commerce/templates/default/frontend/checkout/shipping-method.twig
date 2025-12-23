@@ -1,0 +1,79 @@
+<div class="c-checkout c-checkout-step c-checkout-shipping-method">
+    <h2>{{ lex('commerce.checkout_shippingmethod_header') }}</h2>
+
+    {% include 'frontend/response-messages.twig' %}
+
+    <form method="POST" action="{{ current_url }}" >
+        <input type="hidden" name="set_shipping_method" value="1">
+
+        {% if shipments|length > 1 %}
+            <p>{{ lex('commerce.shipping.multiple_shipments') }}</p>
+        {% endif %}
+
+        {#
+            Shipments in commerce are basically collections of products of a specific delivery type.
+            If there's more than one shipment per order, the customer selects a shipping method for each.
+            Learn more here: https://docs.modmore.com/en/Commerce/v1/Delivery_Types.html
+        #}
+        {% for shipment in set_shipments %}
+            {% if shipments|length > 1 %}
+                <h3>{{ shipment.delivery_type.name }}</h3>
+                {% if shipment.delivery_type.checkout_description %}
+                    <p>{{ shipment.delivery_type.checkout_description }}</p>
+                {% endif %}
+                <p>{{ lex('commerce.shipping.multiple_shipments.products') }}</p>
+                <ul>
+                    {% for item in shipment.items %}
+                        <li>{{ item.quantity }}x {{ item.name }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                {% if shipment.delivery_type.checkout_description %}
+                    <p>{{ shipment.delivery_type.checkout_description }}</p>
+                {% endif %}
+            {% endif %}
+
+            {% for method in shipment.shipping_methods %}
+                <div class="c-method-wrapper c-shipping-method-wrapper">
+                    <input  type="radio"
+                            name="shipments[{{ shipment.id }}]"
+                            class="c-method-radio c-shipping-method-radio"
+                            id="shipping-method-{{ shipment.id }}-{{ method.id }}"
+                            value="{{ method.id }}"
+                            {% if shipment.method == method.id %}
+                                checked="checked"
+                            {% elseif shipment.method < 1 and loop.first %}
+                                checked="checked"
+                            {% endif %}
+                    >
+                    <div class="c-method-section c-shipping-method-section">
+                        <label for="shipping-method-{{ shipment.id }}-{{ method.id }}">
+                            {{ method.name }}
+                            {% if method.price != 0 %}
+                                - {{ method.price_formatted }} ({{ lex('commerce.total') }}: {{ method.total_formatted }})
+                            {% endif %}
+                        </label>
+
+                        {% if method.description|length > 0 %}
+                            <p class="c-method-description c-shipping-method-description">{{ method.description }}</p>
+                        {% endif %}
+
+                        {% if method.gateway_form|length > 0 %}
+                            <div class="c-method-gateway-form c-shipping-method-gateway-form">
+                                {% autoescape false %}
+                                    {{ method.gateway_form }}
+                                {% endautoescape %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% include 'frontend/checkout/partial/modules/accept-terms.twig' with {step: 'shipping'} %}
+        <button type="submit" class="c-button c-primary-button">{{ lex('commerce.checkout_shippingmethod_confirm') }}</button>
+    </form>
+</div>
+<div class="c-checkout-summary">
+    {% include 'frontend/checkout/partial/summary.twig' %}
+</div>
